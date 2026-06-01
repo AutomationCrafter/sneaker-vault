@@ -51,7 +51,7 @@ Table: `sneakers`
 | `image_y` | REAL | % offset, default `0.0` |
 | `created_at` | DATETIME | |
 
-Schema migrations live in `database.py:init_db()` — add new `ALTER TABLE` checks there, never drop/recreate the table.
+Schema migrations live in `database.py:init_db()` — add new `ALTER TABLE` checks there. Table recreation is allowed only when changing a CHECK constraint (SQLite limitation), using the create-new / copy-data / drop-old / rename pattern to preserve all data.
 
 ## REST API
 

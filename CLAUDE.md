@@ -45,7 +45,7 @@ Table: `sneakers`
 | `image_url` | TEXT | URL only — no local image storage |
 | `season` | TEXT | `'Summer'` or `'Winter'` |
 | `storage_place` | TEXT | `'Shelves'` or `'Boxes'` |
-| `occasion` | TEXT | `'Casual'`, `'Office'`, or `'Workout'` |
+| `occasion` | TEXT | `'Special Occasions'`, `'Office'`, `'Casual'`, `'Workout'`, `'Vacation'`, or `'Beater'` |
 | `image_zoom` | REAL | Default `1.0` |
 | `image_x` | REAL | % offset, default `0.0` |
 | `image_y` | REAL | % offset, default `0.0` |
@@ -76,7 +76,7 @@ The editor converts mouse drag to % of canvas size.
 **What to Wear? picker eligibility:**
 - Summer mode: Shelved+Summer ✅, Shelved+Winter ✅, Boxed+Summer ✅, Boxed+Winter ❌
 - Winter mode: Shelved+Winter ✅, Boxed+Winter ✅, Shelved+Summer ❌, Boxed+Summer ❌
-- Casual occasion → Casual + Office sneakers; Office → Office only; Workout not yet included.
+- Casual occasion → Casual + Office sneakers; Office → Office only; Workout/Vacation/Beater/Special Occasions not yet included in picker.
 
 **Weather** — injected into every template via `inject_weather()` context processor. Calls Open-Meteo (Amsterdam, no API key). Returns `None` on failure; templates handle it gracefully.
 
@@ -90,7 +90,7 @@ The editor converts mouse drag to % of canvas size.
 ## Active TODOs
 
 1. ~~Add shoe size to the data model (values: 44.5 or 45)~~ ✅
-2. Expand occasion tiers: Special Occasions / Office / Weekend / Training / Vacation / Beater (replacing current Casual / Office / Workout)
+2. ~~Expand occasion tiers: Special Occasions / Office / Casual / Workout / Vacation / Beater (replacing previous Casual / Office / Workout)~~ ✅
 3. Workout occasion support in the What to Wear? picker
 4. Mobile pinch-to-zoom in the image editor
 5. Better sneaker outline SVG

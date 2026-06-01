@@ -42,9 +42,12 @@
                 <label class="form-label">Occasion</label>
                 <select name="occasion" class="form-select">
                     <option value="">— Select —</option>
-                    <option value="Casual" {% if sneaker['occasion'] == 'Casual' %}selected{% endif %}>Casual</option>
+                    <option value="Special Occasions" {% if sneaker['occasion'] == 'Special Occasions' %}selected{% endif %}>Special Occasions</option>
                     <option value="Office" {% if sneaker['occasion'] == 'Office' %}selected{% endif %}>Office</option>
+                    <option value="Casual" {% if sneaker['occasion'] == 'Casual' %}selected{% endif %}>Casual</option>
                     <option value="Workout" {% if sneaker['occasion'] == 'Workout' %}selected{% endif %}>Workout</option>
+                    <option value="Vacation" {% if sneaker['occasion'] == 'Vacation' %}selected{% endif %}>Vacation</option>
+                    <option value="Beater" {% if sneaker['occasion'] == 'Beater' %}selected{% endif %}>Beater</option>
                 </select>
             </div>
             <div class="col-md-4">

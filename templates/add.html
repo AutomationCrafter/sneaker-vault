@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Sneaker — Sneaker Vault{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('index') }}" class="back-link">← Back to collection</a>
+
+<div class="form-wrap mt-4">
+    <h1 class="form-title">Add a Sneaker</h1>
+
+    <form method="POST" action="{{ url_for('add') }}">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Brand *</label>
+                <input type="text" name="brand" class="form-control" placeholder="e.g. Nike, Adidas, New Balance" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Model Name *</label>
+                <input type="text" name="model_name" class="form-control" placeholder="e.g. Air Force 1, Samba" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Nickname</label>
+                <input type="text" name="nickname" class="form-control" placeholder="e.g. Bred, Shadow, Panda">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Colorway</label>
+                <input type="text" name="colorway" class="form-control" placeholder="e.g. White/Black/Red">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Image URL</label>
+                <input type="url" name="image_url" class="form-control" placeholder="https://...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Season</label>
+                <select name="season" class="form-select">
+                    <option value="">— Select —</option>
+                    <option value="Summer">Summer</option>
+                    <option value="Winter">Winter</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Occasion</label>
+                <select name="occasion" class="form-select">
+                    <option value="">— Select —</option>
+                    <option value="Casual">Casual</option>
+                    <option value="Office">Office</option>
+                    <option value="Workout">Workout</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Storage Place</label>
+                <select name="storage_place" class="form-select">
+                    <option value="">— Select —</option>
+                    <option value="Shelves">Shelves</option>
+                    <option value="Boxes">Boxes</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Size</label>
+                <select name="size" class="form-select">
+                    <option value="">— Select —</option>
+                    <option value="44.5">44.5</option>
+                    <option value="45">45</option>
+                </select>
+            </div>
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-add">Add to Vault</button>
+                <a href="{{ url_for('index') }}" class="btn btn-cancel ms-2">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

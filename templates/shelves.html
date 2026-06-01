@@ -29,10 +29,11 @@
                     {% endif %}
                     <div class="sneaker-tags mt-2">
                         {% if sneaker['season'] %}
-                        <span class="tag tag-season">{{ sneaker['season'] }}</span>
+                        <span class="tag {{ 'tag-winter' if sneaker['season'] == 'Winter' else 'tag-season' }}">{{ sneaker['season'] }}</span>
                         {% endif %}
                         {% if sneaker['occasion'] %}
-                        <span class="tag tag-occasion">{{ sneaker['occasion'] }}</span>
+                        {% set oc = {'Special Occasions': 'tag-special', 'Office': 'tag-office', 'Casual': 'tag-casual', 'Workout': 'tag-workout', 'Vacation': 'tag-vacation', 'Beater': 'tag-beater'} %}
+                        <span class="tag {{ oc.get(sneaker['occasion'], 'tag-casual') }}">{{ sneaker['occasion'] }}</span>
                         {% endif %}
                     </div>
                 </div>

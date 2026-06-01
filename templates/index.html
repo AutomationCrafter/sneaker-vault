@@ -36,10 +36,11 @@
                     {% endif %}
                     <div class="sneaker-tags mt-2">
                         {% if sneaker['season'] %}
-                        <span class="tag tag-season">{{ sneaker['season'] }}</span>
+                        <span class="tag {{ 'tag-winter' if sneaker['season'] == 'Winter' else 'tag-season' }}">{{ sneaker['season'] }}</span>
                         {% endif %}
                         {% if sneaker['occasion'] %}
-                        <span class="tag tag-occasion">{{ sneaker['occasion'] }}</span>
+                        {% set oc = {'Special Occasions': 'tag-special', 'Office': 'tag-office', 'Casual': 'tag-casual', 'Workout': 'tag-workout', 'Vacation': 'tag-vacation', 'Beater': 'tag-beater'} %}
+                        <span class="tag {{ oc.get(sneaker['occasion'], 'tag-casual') }}">{{ sneaker['occasion'] }}</span>
                         {% endif %}
                     </div>
                 </div>
@@ -93,8 +94,10 @@
             ? `<img src="${s.image_url}" alt="${s.model_name}" class="sneaker-img" style="${imgStyle}">`
             : `<div class="sneaker-img-placeholder">👟</div>`;
         const nickname = s.nickname ? `<div class="sneaker-nickname">"${s.nickname}"</div>` : '';
-        const seasonTag = s.season ? `<span class="tag tag-season">${s.season}</span>` : '';
-        const occasionTag = s.occasion ? `<span class="tag tag-occasion">${s.occasion}</span>` : '';
+        const seasonClass = s.season === 'Winter' ? 'tag-winter' : 'tag-season';
+        const occasionClassMap = {'Special Occasions': 'tag-special', 'Office': 'tag-office', 'Casual': 'tag-casual', 'Workout': 'tag-workout', 'Vacation': 'tag-vacation', 'Beater': 'tag-beater'};
+        const seasonTag = s.season ? `<span class="tag ${seasonClass}">${s.season}</span>` : '';
+        const occasionTag = s.occasion ? `<span class="tag ${occasionClassMap[s.occasion] || 'tag-casual'}">${s.occasion}</span>` : '';
 
         return `
         <div class="col-6 col-md-4 col-lg-3 sneaker-col" data-storage="${s.storage_place || ''}">

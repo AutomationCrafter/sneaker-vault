@@ -91,11 +91,12 @@ The editor converts mouse drag to % of canvas size.
 
 1. ~~Add shoe size to the data model (values: 44.5 or 45)~~ ✅
 2. ~~Expand occasion tiers: Special Occasions / Office / Casual / Workout / Vacation / Beater (replacing previous Casual / Office / Workout)~~ ✅
-3. Workout occasion support in the What to Wear? picker
-4. Mobile pinch-to-zoom in the image editor
-5. Better sneaker outline SVG
-6. ~6 sneakers need re-framing in the editor (image positioning was migrated from pixels to percentages)
-7. Add more pictures on the detail page: profile and top view images
-8. Add more filter tags on the homepage for more specific search (e.g. by occasion, season, brand)
+3. Change colour for the labels on the homepage
+4. Workout occasion support in the What to Wear? picker
+5. Mobile pinch-to-zoom in the image editor
+6. Better sneaker outline SVG
+7. ~6 sneakers need re-framing in the editor (image positioning was migrated from pixels to percentages)
+8. Add more pictures on the detail page: profile and top view images
 9. Brands should be a predefined list of options (dropdown) so a filter tag can be generated per brand
-10. Add sneaker search: a small search icon that expands into a search field on click
+10. Add more filter tags on the homepage for more specific search (e.g. by occasion, season, brand)
+11. Add sneaker search: a small search icon that expands into a search field on click

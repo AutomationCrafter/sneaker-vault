@@ -91,7 +91,7 @@ The editor converts mouse drag to % of canvas size.
 
 1. ~~Add shoe size to the data model (values: 44.5 or 45)~~ ✅
 2. ~~Expand occasion tiers: Special Occasions / Office / Casual / Workout / Vacation / Beater (replacing previous Casual / Office / Workout)~~ ✅
-3. Change colour for the labels on the homepage
+3. ~~Change colour for the labels on the homepage~~ ✅
 4. Workout occasion support in the What to Wear? picker
 5. Mobile pinch-to-zoom in the image editor
 6. Better sneaker outline SVG

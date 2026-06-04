@@ -73,7 +73,5 @@ def init_db():
     if 'size' not in existing:
         db.execute("ALTER TABLE sneakers ADD COLUMN size TEXT")
 
-    # Migrate: reset pixel-based offsets to 0 for percentage-based positioning
-    db.execute("UPDATE sneakers SET image_x = 0.0, image_y = 0.0 WHERE ABS(image_x) > 1.0 OR ABS(image_y) > 1.0")
     db.commit()
     db.close()

@@ -95,7 +95,7 @@ The editor converts mouse drag to % of canvas size.
 4. Workout occasion support in the What to Wear? picker
 5. Mobile pinch-to-zoom in the image editor
 6. Better sneaker outline SVG
-7. ~6 sneakers need re-framing in the editor (image positioning was migrated from pixels to percentages)
+7. ~~Re-frame sneaker images in the editor (image positioning was migrated from pixels to percentages)~~ ✅
 8. Add more pictures on the detail page: profile and top view images
 9. Brands should be a predefined list of options (dropdown) so a filter tag can be generated per brand
 10. Add more filter tags on the homepage for more specific search (e.g. by occasion, season, brand)

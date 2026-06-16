@@ -70,13 +70,17 @@ def inject_weather():
 # --------------------
 
 PAGE_SIZE = 12
+BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other']
 
 @app.route('/')
 def index():
     db = get_db()
     sneakers = db.execute('SELECT * FROM sneakers ORDER BY RANDOM() LIMIT ?', (PAGE_SIZE,)).fetchall()
     total = db.execute('SELECT COUNT(*) FROM sneakers').fetchone()[0]
-    return render_template('index.html', sneakers=sneakers, total=total, page_size=PAGE_SIZE)
+    brands = [r[0] for r in db.execute(
+        'SELECT DISTINCT brand FROM sneakers WHERE brand IS NOT NULL ORDER BY brand'
+    ).fetchall()]
+    return render_template('index.html', sneakers=sneakers, total=total, page_size=PAGE_SIZE, brands=brands)
 
 @app.route('/sneaker/<int:sneaker_id>')
 def detail(sneaker_id):
@@ -120,7 +124,7 @@ def add():
         )
         db.commit()
         return redirect(url_for('index'))
-    return render_template('add.html')
+    return render_template('add.html', brands=BRANDS)
 
 @app.route('/edit/<int:sneaker_id>', methods=['GET', 'POST'])
 def edit(sneaker_id):
@@ -151,7 +155,7 @@ def edit(sneaker_id):
         )
         db.commit()
         return redirect(url_for('detail', sneaker_id=sneaker_id))
-    return render_template('edit.html', sneaker=sneaker)
+    return render_template('edit.html', sneaker=sneaker, brands=BRANDS)
 
 @app.route('/delete/<int:sneaker_id>', methods=['POST'])
 def delete(sneaker_id):
@@ -170,17 +174,21 @@ def api_get_sneakers():
     offset = request.args.get('offset', 0, type=int)
     limit = request.args.get('limit', PAGE_SIZE, type=int)
     filter_storage = request.args.get('storage', None)
+    filter_brand = request.args.get('brand', None)
 
+    conditions, params = [], []
     if filter_storage:
-        sneakers = db.execute(
-            'SELECT * FROM sneakers WHERE storage_place = ? ORDER BY RANDOM() LIMIT ? OFFSET ?',
-            (filter_storage, limit, offset)
-        ).fetchall()
-    else:
-        sneakers = db.execute(
-            'SELECT * FROM sneakers ORDER BY RANDOM() LIMIT ? OFFSET ?',
-            (limit, offset)
-        ).fetchall()
+        conditions.append('storage_place = ?')
+        params.append(filter_storage)
+    if filter_brand:
+        conditions.append('brand = ?')
+        params.append(filter_brand)
+
+    where = ('WHERE ' + ' AND '.join(conditions)) if conditions else ''
+    sneakers = db.execute(
+        f'SELECT * FROM sneakers {where} ORDER BY RANDOM() LIMIT ? OFFSET ?',
+        params + [limit, offset]
+    ).fetchall()
 
     return jsonify([dict(s) for s in sneakers])
 

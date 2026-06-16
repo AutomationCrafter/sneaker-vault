@@ -12,7 +12,12 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label">Brand *</label>
-                <input type="text" name="brand" class="form-control" value="{{ sneaker['brand'] }}" required>
+                <select name="brand" class="form-select" required>
+                    <option value="">— Select —</option>
+                    {% for b in brands %}
+                    <option value="{{ b }}" {% if sneaker['brand'] == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Model Name *</label>

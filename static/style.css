@@ -186,6 +186,20 @@ body {
     letter-spacing: 2px;
     color: var(--accent);
 }
+.brand-logo {
+    height: 16px;
+    width: auto;
+    opacity: 0.85;
+}
+.brand-logo-jordan {
+    filter: invert(16%) sepia(93%) saturate(6512%) hue-rotate(358deg) brightness(103%) contrast(112%);
+}
+.filter-tab .brand-logo {
+    height: 28px;
+}
+.filter-tab.active .brand-logo {
+    filter: brightness(0) invert(1);
+}
 .sneaker-model {
     font-size: 1rem;
     font-weight: 600;

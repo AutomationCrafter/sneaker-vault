@@ -12,6 +12,18 @@
     <button class="filter-tab active" data-filter="all">All</button>
     <button class="filter-tab" data-filter="Shelves">Shelves</button>
     <button class="filter-tab" data-filter="Boxes">Boxes</button>
+    {% if brands %}
+    <div style="margin-left: auto; display: flex; gap: 0.5rem;">
+        {% for b in brands %}
+        <button class="filter-tab brand-tab" data-brand="{{ b }}">
+            {% if b == 'Nike' %}<img src="https://cdn.simpleicons.org/nike/000000" class="brand-logo">
+            {% elif b == 'Jordan' %}<img src="{{ url_for('static', filename='logos/jumpman.svg') }}" class="brand-logo brand-logo-jordan">
+            {% else %}{{ b }}{% endif %}
+        </button>
+        {% endfor %}
+        <button class="filter-tab brand-tab" data-brand="Other">Other</button>
+    </div>
+    {% endif %}
 </div>
 
 {% if sneakers %}
@@ -73,20 +85,44 @@
     let offset = pageSize;
     let loading = false;
     let currentFilter = 'all';
+    let currentBrand = 'all';
     let done = offset >= total;
 
-    // Filter tabs — reload from API when switching
-    document.querySelectorAll('.filter-tab').forEach(tab => {
+    function resetAndReload() {
+        offset = 0;
+        done = false;
+        grid.innerHTML = '';
+        loadMore();
+    }
+
+    document.querySelectorAll('.filter-tab:not(.brand-tab)').forEach(tab => {
         tab.addEventListener('click', () => {
-            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.filter-tab:not(.brand-tab)').forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
             currentFilter = tab.dataset.filter;
-            offset = 0;
-            done = false;
-            grid.innerHTML = '';
-            loadMore();
+            resetAndReload();
         });
     });
+
+    document.querySelectorAll('.brand-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            const alreadyActive = tab.classList.contains('active');
+            document.querySelectorAll('.brand-tab').forEach(t => t.classList.remove('active'));
+            if (alreadyActive) {
+                currentBrand = 'all';
+            } else {
+                tab.classList.add('active');
+                currentBrand = tab.dataset.brand;
+            }
+            resetAndReload();
+        });
+    });
+
+    function brandDisplay(brand) {
+        if (brand === 'Nike') return '<img src="https://cdn.simpleicons.org/nike/000000" class="brand-logo">';
+        if (brand === 'Jordan') return '<img src="/static/logos/jumpman.svg" class="brand-logo brand-logo-jordan">';
+        return brand || '';
+    }
 
     function buildCard(s) {
         const imgStyle = `transform: translate(calc(-50% + ${s.image_x || 0}%), calc(-50% + ${s.image_y || 0}%)) scale(${s.image_zoom || 1.0});`;
@@ -121,7 +157,8 @@
         loader.style.display = 'flex';
 
         const storageParam = currentFilter !== 'all' ? `&storage=${currentFilter}` : '';
-        fetch(`/api/sneakers?offset=${offset}&limit=${pageSize}${storageParam}`)
+        const brandParam = currentBrand !== 'all' ? `&brand=${encodeURIComponent(currentBrand)}` : '';
+        fetch(`/api/sneakers?offset=${offset}&limit=${pageSize}${storageParam}${brandParam}`)
             .then(r => r.json())
             .then(sneakers => {
                 sneakers.forEach(s => grid.innerHTML += buildCard(s));

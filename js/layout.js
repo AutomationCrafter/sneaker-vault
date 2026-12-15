@@ -49,6 +49,40 @@ const NAV_HTML = `
 </div>
 <div class="picker-overlay" id="pickerOverlay"></div>`;
 
+// "Install app" banner. Chrome fires beforeinstallprompt only when the site is installable
+// and not yet installed; we keep the event and offer our own button, since Chrome's own
+// mini-infobar on Android is shown rarely and not again for months once dismissed.
+const INSTALL_DISMISSED = 'sv-install-dismissed';
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    installPrompt = e;
+    showInstallBanner();
+});
+window.addEventListener('appinstalled', () => document.getElementById('installBanner')?.remove());
+
+function showInstallBanner() {
+    if (!installPrompt || !document.body || document.getElementById('installBanner')) return;
+    if (localStorage.getItem(INSTALL_DISMISSED)) return;
+    document.body.insertAdjacentHTML('beforeend', `
+        <div class="install-banner" id="installBanner">
+            <span>Get Sneaker Vault as an app</span>
+            <button class="btn btn-add" id="installBtn">Install</button>
+            <button class="install-dismiss" id="installDismiss" aria-label="Not now">✕</button>
+        </div>`);
+    const banner = document.getElementById('installBanner');
+    document.getElementById('installBtn').addEventListener('click', async () => {
+        banner.remove();
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+    });
+    document.getElementById('installDismiss').addEventListener('click', () => {
+        localStorage.setItem(INSTALL_DISMISSED, '1');
+        banner.remove();
+    });
+}
+
 export async function fetchAllSneakers() {
     const { data, error } = await supabase.from(TABLE).select('*');
     if (error) throw error;

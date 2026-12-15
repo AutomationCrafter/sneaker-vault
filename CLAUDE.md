@@ -21,6 +21,7 @@ shelves.html     # Shelved pairs
 boxes.html       # Boxed pairs
 login.html       # Supabase email/password sign-in
 CNAME            # sneakervault.site
+manifest.webmanifest  # PWA manifest (installable as an app)
 js/
   supabase.js    # Client (URL + publishable key), table name
   auth.js        # requireAuth() → redirect to login.html?next=…, signOut()
@@ -34,6 +35,7 @@ static/
   style.css              # All custom styles
   sneaker-outline.svg    # Overlay for image editor
   logos/jumpman.svg      # Jordan logo
+  icons/                 # App icons (192, 512, apple-touch-icon 180)
 scripts/
   migrate_sqlite_to_supabase.py   # One-off SQLite → Supabase import (already run)
 ```
@@ -87,6 +89,8 @@ The editor converts mouse drag to % of canvas size. Cards on index, shelves and 
 - Winter: everything except season Summer (shelved too).
 - Casual → Casual + Office; Office → Office only. Workout/Vacation/Beater/Special Occasions not yet in the picker.
 - 5-card carousel, middle card is the pick.
+
+**Installable app** — every page links `manifest.webmanifest` (standalone, theme `#ff6200`) plus an apple-touch-icon. No service worker; Chrome no longer requires one to install. New pages must copy the three manifest/theme/icon lines in `<head>`.
 
 **Weather** — `js/weather.js` calls Open-Meteo for Amsterdam (52.3676, 4.9041) from the browser; widget stays hidden on failure.
 

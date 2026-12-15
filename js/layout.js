@@ -6,14 +6,14 @@ import { initPicker } from './picker.js';
 
 const NAV_HTML = `
 <nav class="navbar navbar-expand-lg">
-    <div class="container position-relative d-flex align-items-center">
+    <div class="container nav-inner">
         <a class="navbar-brand" href="index.html">👟 Sneaker Vault</a>
         <div class="navbar-center">
             <button class="btn-wear" id="openPicker">What to wear?</button>
         </div>
-        <div class="ms-auto d-flex align-items-center gap-3">
-            <div class="weather-widget" id="weatherWidget" style="display:none;"></div>
-            <a href="add.html" class="btn btn-add">+ Add Sneaker</a>
+        <div class="weather-widget" id="weatherWidget" style="display:none;"></div>
+        <div class="nav-actions">
+            <a href="add.html" class="btn btn-add">+ Add<span class="btn-add-long"> Sneaker</span></a>
             <a href="#" class="nav-link-subtle" id="signOut">Sign out</a>
         </div>
     </div>

@@ -712,3 +712,9 @@ body {
 }
 
 
+
+/* Static site: hide page content until the Supabase session is confirmed */
+body.auth-pending main { visibility: hidden; }
+
+/* Login page */
+.login-wrap { max-width: 380px; margin: 10vh auto 0; }

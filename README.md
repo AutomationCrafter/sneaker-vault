@@ -1,5 +1,13 @@
 # 👟 Sneaker Vault
 
+> **Migration in progress:** the app is moving to a static site (GitHub Pages) with Supabase for data and login. See `MIGRATION.md`.
+>
+> **Test the static version locally:**
+> ```bash
+> python3 -m http.server 5500
+> ```
+> Open http://localhost:5500 and sign in with the same Supabase account as money-map. Data lives in `sv_sneakers` in the `filmavond` Supabase project. The Flask files below stay until the static version is approved.
+
 A personal sneaker collection tracker built with Flask + SQLite.
 
 ## Setup (Mac)

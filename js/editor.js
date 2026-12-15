@@ -18,26 +18,58 @@ export function initEditor({ zoom = 1, x = 0, y = 0 } = {}) {
     }
     apply();
 
-    canvas.addEventListener('mousedown', e => {
+    // Pointer events cover mouse, pen and touch: one pointer drags, two pinch to zoom.
+    const pointers = new Map();
+    let pinchStartDist = 0, pinchStartZoom = 1;
+    const dist = () => {
+        const [a, b] = [...pointers.values()];
+        return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    const startDrag = () => {
+        const [p] = [...pointers.values()];
         dragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
+        startX = p.x;
+        startY = p.y;
         startImgX = state.x;
         startImgY = state.y;
+    };
+
+    canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) startDrag();
+        if (pointers.size === 2) {
+            dragging = false;
+            pinchStartDist = dist();
+            pinchStartZoom = state.zoom;
+        }
         canvas.style.cursor = 'grabbing';
         e.preventDefault();
     });
-    window.addEventListener('mousemove', e => {
+    canvas.addEventListener('pointermove', e => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 2 && pinchStartDist > 0) {
+            state.zoom = Math.max(0.3, Math.min(5, pinchStartZoom * dist() / pinchStartDist));
+            apply();
+            return;
+        }
         if (!dragging) return;
         const rect = canvas.getBoundingClientRect();
         state.x = startImgX + ((e.clientX - startX) / rect.width) * 100;
         state.y = startImgY + ((e.clientY - startY) / rect.height) * 100;
         apply();
     });
-    window.addEventListener('mouseup', () => {
-        dragging = false;
-        canvas.style.cursor = 'grab';
-    });
+    const endPointer = e => {
+        pointers.delete(e.pointerId);
+        if (pointers.size === 1) startDrag(); // lifted one finger of a pinch: keep dragging
+        if (pointers.size === 0) {
+            dragging = false;
+            canvas.style.cursor = 'grab';
+        }
+    };
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
 
     canvas.addEventListener('wheel', e => {
         e.preventDefault();

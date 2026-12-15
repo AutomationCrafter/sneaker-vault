@@ -76,7 +76,7 @@ RLS: four owner-only policies (select/insert/update/delete) on `user_id = auth.u
 ```css
 transform: translate(calc(-50% + X%), calc(-50% + Y%)) scale(zoom)
 ```
-The editor converts mouse drag to % of canvas size. Cards on index, shelves and boxes all apply it.
+The editor uses pointer events: one pointer (mouse or finger) drags, converted to % of canvas size; two fingers pinch to zoom; the mouse wheel zooms too. The canvas has `touch-action: none` so the page doesn't scroll while editing. Cards on index, shelves and boxes all apply it.
 
 **Collection & infinite scroll** — `index.html` fetches all pairs in one query, shuffles once (Fisher–Yates) and renders 12 at a time as the sentinel scrolls into view. Filters are applied client-side.
 
@@ -89,6 +89,8 @@ The editor converts mouse drag to % of canvas size. Cards on index, shelves and 
 - Winter: everything except season Summer (shelved too).
 - Casual → Casual + Office; Office → Office only. Workout/Vacation/Beater/Special Occasions not yet in the picker.
 - 5-card carousel, middle card is the pick.
+
+**Mobile layout** — breakpoints in one block at the end of `style.css`. Below 992px the navbar is a 2×2 grid (brand + Add/Sign out, What to wear? + weather); below 768px the filter row scrolls sideways, the editor panels stack, form fields are 16px (no iOS zoom on focus) and the picker shows 3 cards. The picker panel slides with `transform`, not `bottom`.
 
 **Installable app** — every page links `manifest.webmanifest` (standalone, theme `#ff6200`) plus an apple-touch-icon. No service worker; Chrome no longer requires one to install. New pages must copy the three manifest/theme/icon lines in `<head>`.
 
@@ -109,6 +111,5 @@ The editor converts mouse drag to % of canvas size. Cards on index, shelves and 
 3. Add more pictures on the detail page: profile and top view images
 4. More filter tags on the homepage (occasion, season)
 5. Sneaker search: a small search icon that expands into a search field
-6. Touch support in the image editor (drag + pinch-to-zoom)
-7. Brand logo on homepage cards instead of brand text
-8. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"
+6. Brand logo on homepage cards instead of brand text
+7. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"

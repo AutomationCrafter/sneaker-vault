@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👟</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="static/style.css">
+    <title>Sneaker Vault — My Collection</title>
+</head>
+<body class="auth-pending">
+<main class="container py-4">
+    <div class="page-header mb-3">
+        <h1 class="display-title">My Collection</h1>
+        <span class="count-badge" id="countBadge"></span>
+    </div>
+
+    <div class="filter-tabs mb-4" id="filterTabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="Shelves">Shelves</button>
+        <button class="filter-tab" data-filter="Boxes">Boxes</button>
+        <div id="brandTabs" style="margin-left: auto; display: flex; gap: 0.5rem;"></div>
+    </div>
+
+    <div class="row g-4" id="sneakerGrid"></div>
+
+    <div id="scrollLoader" class="scroll-loader" style="display:none;">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="empty-icon">👟</div>
+        <h2>No sneakers yet</h2>
+        <p>Start building your vault.</p>
+        <a href="add.html" class="btn btn-add mt-2">+ Add your first pair</a>
+    </div>
+    <div id="sentinel"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+import { initLayout, fetchAllSneakers, showError } from './js/layout.js';
+import { buildCard, brandDisplay, esc, shuffle } from './js/cards.js';
+
+const PAGE_SIZE = 12;
+
+await initLayout();
+
+const grid = document.getElementById('sneakerGrid');
+const sentinel = document.getElementById('sentinel');
+
+let all;
+try {
+    // One query, shuffled once in the browser: no duplicates or gaps between batches.
+    all = shuffle(await fetchAllSneakers());
+} catch (e) {
+    showError('Could not load your sneakers: ' + e.message);
+    all = [];
+}
+
+document.getElementById('countBadge').textContent = all.length + ' pairs';
+
+if (all.length === 0) {
+    document.getElementById('filterTabs').style.display = 'none';
+    document.getElementById('emptyState').style.display = '';
+} else {
+    // Brand tabs: brands present in the collection, then Other.
+    const brands = [...new Set(all.map(s => s.brand).filter(Boolean))]
+        .filter(b => b !== 'Other').sort();
+    document.getElementById('brandTabs').innerHTML = [...brands, 'Other']
+        .map(b => `<button class="filter-tab brand-tab" data-brand="${esc(b)}">${brandDisplay(b)}</button>`)
+        .join('');
+}
+
+let currentFilter = 'all';
+let currentBrand = 'all';
+let visible = [];
+let shown = 0;
+
+function applyFilters() {
+    visible = all.filter(s =>
+        (currentFilter === 'all' || s.storage_place === currentFilter) &&
+        (currentBrand === 'all' || s.brand === currentBrand));
+    shown = 0;
+    grid.innerHTML = '';
+    loadMore();
+}
+
+function sentinelInView() {
+    return sentinel.getBoundingClientRect().top < window.innerHeight + 200;
+}
+
+function loadMore() {
+    if (shown >= visible.length) return;
+    grid.insertAdjacentHTML('beforeend',
+        visible.slice(shown, shown + PAGE_SIZE).map(buildCard).join(''));
+    shown += PAGE_SIZE;
+    // Keep filling while the bottom is still on screen (large monitors).
+    if (sentinelInView()) requestAnimationFrame(loadMore);
+}
+
+document.querySelectorAll('.filter-tab:not(.brand-tab)').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tab:not(.brand-tab)').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentFilter = tab.dataset.filter;
+    applyFilters();
+}));
+
+document.querySelectorAll('.brand-tab').forEach(tab => tab.addEventListener('click', () => {
+    const alreadyActive = tab.classList.contains('active');
+    document.querySelectorAll('.brand-tab').forEach(t => t.classList.remove('active'));
+    if (alreadyActive) {
+        currentBrand = 'all';
+    } else {
+        tab.classList.add('active');
+        currentBrand = tab.dataset.brand;
+    }
+    applyFilters();
+}));
+
+new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) loadMore();
+}, { rootMargin: '200px' }).observe(sentinel);
+
+applyFilters();
+</script>
+</body>
+</html>

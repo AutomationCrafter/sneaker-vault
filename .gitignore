@@ -1,6 +1,9 @@
 # Claude Code
 .claude/
 
+# Local databases (data lives in Supabase)
+*.db
+
 # Python
 __pycache__/
 *.pyc

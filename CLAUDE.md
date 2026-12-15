@@ -1,109 +1,110 @@
 # Sneaker Vault
 
-Personal sneaker collection tracker. Flask + SQLite, hosted locally on a Raspberry Pi.
+Personal sneaker collection tracker. Static site (HTML + vanilla JS, no build step) on GitHub Pages at `sneakervault.site`, with data and login in Supabase.
 
-## Running the app
+## Running locally
 
 ```bash
-pip install -r requirements.txt
-python app.py          # serves on 0.0.0.0:5000
+python3 -m http.server 5500   # then open http://localhost:5500
 ```
 
-Database (`sneakers.db`) is auto-created and migrated on startup via `init_db()` in `database.py`.
+Sign in with the Supabase Auth account (same user as money-map). There is no backend of our own: the browser talks directly to Supabase, Open-Meteo and the image hosts.
 
 ## Project structure
 
 ```
-app.py           # All Flask routes — website pages + REST API
-database.py      # SQLite init, migrations, get_db() helper
-requirements.txt # flask, requests
-sneakers.db      # SQLite database (auto-created)
-templates/
-  base.html      # Layout, navbar, weather widget, What to Wear? picker
-  index.html     # Collection page — infinite scroll + filter tabs
-  detail.html    # Single sneaker
-  add.html       # Add form
-  edit.html      # Edit form + image position editor
-  shelves.html   # /shelves page
-  boxes.html     # /boxes page
+index.html       # Collection — filters, infinite scroll
+sneaker.html     # Detail (?id=)
+add.html         # Add form
+edit.html        # Edit form + image framing editor (?id=)
+shelves.html     # Shelved pairs
+boxes.html       # Boxed pairs
+login.html       # Supabase email/password sign-in
+CNAME            # sneakervault.site
+js/
+  supabase.js    # Client (URL + publishable key), table name
+  auth.js        # requireAuth() → redirect to login.html?next=…, signOut()
+  layout.js      # Navbar, weather widget, picker panel (shared chrome), fetchAllSneakers()
+  cards.js       # BRANDS / OCCASIONS / SIZES, card + tag rendering, esc(), shuffle()
+  form.js        # Add/edit form fields, readForm()
+  editor.js      # Image framing editor
+  picker.js      # What to Wear? picker
+  weather.js     # Open-Meteo (Amsterdam)
 static/
   style.css              # All custom styles
   sneaker-outline.svg    # Overlay for image editor
-  logos/
-    jumpman.svg          # Jordan Jumpman logo (used in brand filter buttons)
+  logos/jumpman.svg      # Jordan logo
+scripts/
+  migrate_sqlite_to_supabase.py   # One-off SQLite → Supabase import (already run)
 ```
 
-## Database schema
+Pages are plain HTML with an inline `<script type="module">`; each calls `initLayout()` first, which checks the session and injects the navbar and picker. `body.auth-pending` hides `<main>` until the session is confirmed.
 
-Table: `sneakers`
+## Supabase
+
+- Project `filmavond` (ref `gmxhporxvtgiagboaccf`), shared with money-map (`hb_*`) and the filmavond tables. All Sneaker Vault tables use the `sv_` prefix. Don't touch other tables.
+- supabase-js v2 is loaded as an ES module from jsDelivr.
+- Only the **publishable key** goes in the frontend. Never the service role key. Safety relies on RLS being enabled on every `sv_` table.
+- Schema changes: apply via a Supabase migration (MCP `apply_migration` or SQL editor) and document them here.
+
+### Table `sv_sneakers`
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | INTEGER PK | |
-| `brand` | TEXT | |
-| `model_name` | TEXT | |
-| `nickname` | TEXT | |
-| `colorway` | TEXT | |
-| `image_url` | TEXT | URL only — no local image storage |
-| `season` | TEXT | `'Summer'` or `'Winter'` |
-| `storage_place` | TEXT | `'Shelves'` or `'Boxes'` |
-| `occasion` | TEXT | `'Special Occasions'`, `'Office'`, `'Casual'`, `'Workout'`, `'Vacation'`, or `'Beater'` |
-| `image_zoom` | REAL | Default `1.0` |
-| `image_x` | REAL | % offset, default `0.0` |
-| `image_y` | REAL | % offset, default `0.0` |
-| `created_at` | DATETIME | |
+| `id` | bigint identity PK | |
+| `user_id` | uuid | default `auth.uid()`, FK `auth.users` |
+| `brand` | text not null | one of `BRANDS` in the UI |
+| `model_name` | text not null | |
+| `nickname` | text | |
+| `colorway` | text | |
+| `image_url` | text | URL only, no image storage |
+| `season` | text | `'Summer'` or `'Winter'` |
+| `storage_place` | text | `'Shelves'` or `'Boxes'` |
+| `occasion` | text | exactly one of `'Special Occasions'`, `'Office'`, `'Casual'`, `'Workout'`, `'Vacation'`, `'Beater'` |
+| `size` | text | `'44.5'` or `'45'` |
+| `image_zoom` | numeric | default `1.0` |
+| `image_x` / `image_y` | numeric | % offset, default `0` |
+| `created_at` / `updated_at` | timestamptz | `updated_at` set by trigger `sv_set_updated_at` |
 
-Schema migrations live in `database.py:init_db()` — add new `ALTER TABLE` checks there. Table recreation is allowed only when changing a CHECK constraint (SQLite limitation), using the create-new / copy-data / drop-old / rename pattern to preserve all data.
-
-## REST API
-
-| Method | Path | Description |
-|---|---|---|
-| GET | `/api/sneakers?offset=0&limit=12&storage=Shelves&brand=Nike` | Paginated list, filterable by storage and/or brand |
-| GET | `/api/sneakers/<id>` | Single sneaker |
-| POST | `/api/sneakers` | Create |
-| PUT | `/api/sneakers/<id>` | Update |
-| DELETE | `/api/sneakers/<id>` | Delete |
+RLS: four owner-only policies (select/insert/update/delete) on `user_id = auth.uid()`, `authenticated` role only.
 
 ## Key behaviours
 
-**Image positioning** — stored as percentages (not pixels) for screen-size independence. Applied via:
+**Image positioning** — stored as percentages for screen-size independence:
 ```css
 transform: translate(calc(-50% + X%), calc(-50% + Y%)) scale(zoom)
 ```
-The editor converts mouse drag to % of canvas size.
+The editor converts mouse drag to % of canvas size. Cards on index, shelves and boxes all apply it.
 
-**Infinite scroll** — main page loads 12 sneakers in random order; JS fetches the next batch via `/api/sneakers?offset=N`. Active storage and brand filters are passed as query params.
+**Collection & infinite scroll** — `index.html` fetches all pairs in one query, shuffles once (Fisher–Yates) and renders 12 at a time as the sentinel scrolls into view. Filters are applied client-side.
 
-**Brand filter** — `BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other']` defined in `app.py`. On the homepage, filter buttons for storage (All / Shelves / Boxes) and brands present in the collection sit in one row — storage left, brands right-aligned. Brand buttons show logo images for Nike (simpleicons CDN) and Jordan (local Jumpman SVG, rendered red via CSS filter); logos turn white when the button is active. Clicking an active brand tab deselects it. Storage and brand filters are independent and combinable. The brand field on add/edit forms is a `<select>` using this list.
+**Brand filter** — `BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other']` in `js/cards.js`. Filter row: storage (All / Shelves / Boxes) left, brand tabs for brands present in the collection plus Other, right-aligned. Nike logo from the Simple Icons CDN, Jordan from `static/logos/jumpman.svg` (red via CSS filter); logos turn white when active. Clicking an active brand tab deselects it. Storage and brand filters combine.
 
-**Brand logos** — `.brand-logo { height: 16px; }` for card use, `.filter-tab .brand-logo { height: 28px; }` for buttons. `.brand-logo-jordan` applies a red CSS filter to the Jumpman SVG. `.filter-tab.active .brand-logo` overrides to white.
+**Brand logos** — `.brand-logo { height: 16px; }`, `.filter-tab .brand-logo { height: 28px; }`, `.brand-logo-jordan` red filter, `.filter-tab.active .brand-logo` white.
 
-**What to Wear? picker eligibility:**
-- Summer mode: Shelved+Summer ✅, Shelved+Winter ✅, Boxed+Summer ✅, Boxed+Winter ❌
-- Winter mode: Shelved+Winter ✅, Boxed+Winter ✅, Shelved+Summer ❌, Boxed+Summer ❌
-- Casual occasion → Casual + Office sneakers; Office → Office only; Workout/Vacation/Beater/Special Occasions not yet included in picker.
+**What to Wear? picker** (`js/picker.js`):
+- Summer: everything except Boxes + Winter.
+- Winter: everything except season Summer (shelved too).
+- Casual → Casual + Office; Office → Office only. Workout/Vacation/Beater/Special Occasions not yet in the picker.
+- 5-card carousel, middle card is the pick.
 
-**Weather** — injected into every template via `inject_weather()` context processor. Calls Open-Meteo (Amsterdam, no API key). Returns `None` on failure; templates handle it gracefully.
+**Weather** — `js/weather.js` calls Open-Meteo for Amsterdam (52.3676, 4.9041) from the browser; widget stays hidden on failure.
 
 ## Design system
 
-- Colors: white background, Nike Orange `#ff6200` for accents
-- Fonts: Bebas Neue (headings), DM Sans (body) — loaded from Google Fonts in `base.html`
-- Framework: Bootstrap 5 via CDN
+- Colors: white background, Nike Orange `#ff6200` accents
+- Fonts: Bebas Neue (headings), DM Sans (body) from Google Fonts
+- Bootstrap 5 via CDN
 - Card hover: dark overlay + orange border
+- Tag colours: classes `tag-season`, `tag-winter`, `tag-casual`, `tag-office`, `tag-workout`, `tag-vacation`, `tag-special`, `tag-beater` in `style.css`
 
 ## Active TODOs
 
-1. ~~Add shoe size to the data model (values: 44.5 or 45)~~ ✅
-2. ~~Expand occasion tiers: Special Occasions / Office / Casual / Workout / Vacation / Beater (replacing previous Casual / Office / Workout)~~ ✅
-3. ~~Change colour for the labels on the homepage~~ ✅
-4. Workout occasion support in the What to Wear? picker
-5. Better sneaker outline SVG
-6. ~~Re-frame sneaker images in the editor (image positioning was migrated from pixels to percentages)~~ ✅
-7. Add more pictures on the detail page: profile and top view images
-8. ~~Brands should be a predefined list of options (dropdown) so a filter tag can be generated per brand~~ ✅
-9. Add more filter tags on the homepage for more specific search (e.g. by occasion, season, brand)
-10. Add sneaker search: a small search icon that expands into a search field on click
-11. Mobile pinch-to-zoom in the image editor
-12. Add brand logo to homepage cards and remove brand text
+1. Workout (and other new tiers) in the What to Wear? picker
+2. Better sneaker outline SVG
+3. Add more pictures on the detail page: profile and top view images
+4. More filter tags on the homepage (occasion, season)
+5. Sneaker search: a small search icon that expands into a search field
+6. Touch support in the image editor (drag + pinch-to-zoom)
+7. Brand logo on homepage cards instead of brand text
+8. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"

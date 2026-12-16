@@ -19,6 +19,7 @@ add.html         # Add form
 edit.html        # Edit form + image framing editor (?id=)
 shelves.html     # Shelved pairs
 boxes.html       # Boxed pairs
+rotation.html    # Pairs in rotation (at the front door)
 login.html       # Supabase email/password sign-in
 CNAME            # sneakervault.site
 manifest.webmanifest  # PWA manifest (installable as an app)
@@ -61,7 +62,7 @@ Pages are plain HTML with an inline `<script type="module">`; each calls `initLa
 | `colorway` | text | |
 | `image_url` | text | URL only, no image storage |
 | `season` | text | `'Summer'` or `'Winter'` |
-| `storage_place` | text | `'Shelves'` or `'Boxes'` |
+| `storage_place` | text | `'Shelves'`, `'Boxes'` or `'In rotation'` (pairs at the front door); check constraint `sv_sneakers_storage_place_check` (migration `sv_sneakers_storage_in_rotation`, 2026-12-16). UI list: `STORAGE_PLACES` in `js/cards.js` |
 | `occasion` | text | exactly one of `'Special Occasions'`, `'Office'`, `'Casual'`, `'Workout'`, `'Vacation'`, `'Beater'` |
 | `size` | text | `'44.5'` or `'45'` |
 | `image_zoom` | numeric | default `1.0` |
@@ -76,16 +77,16 @@ RLS: four owner-only policies (select/insert/update/delete) on `user_id = auth.u
 ```css
 transform: translate(calc(-50% + X%), calc(-50% + Y%)) scale(zoom)
 ```
-The editor uses pointer events: one pointer (mouse or finger) drags, converted to % of canvas size; two fingers pinch to zoom; the mouse wheel zooms too. The canvas has `touch-action: none` so the page doesn't scroll while editing. Cards on index, shelves and boxes all apply it.
+The editor uses pointer events: one pointer (mouse or finger) drags, converted to % of canvas size; two fingers pinch to zoom; the mouse wheel zooms too. The canvas has `touch-action: none` so the page doesn't scroll while editing. Cards on index, shelves, boxes and rotation all apply it.
 
 **Collection & infinite scroll** — `index.html` fetches all pairs in one query, shuffles once (Fisher–Yates) and renders 12 at a time as the sentinel scrolls into view. Filters are applied client-side.
 
-**Brand filter** — `BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other']` in `js/cards.js`. Filter row: storage (All / Shelves / Boxes) left, brand tabs for brands present in the collection plus Other, right-aligned. Nike logo from the Simple Icons CDN, Jordan from `static/logos/jumpman.svg` (red via CSS filter); logos turn white when active. Clicking an active brand tab deselects it. Storage and brand filters combine.
+**Brand filter** — `BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other']` in `js/cards.js`. Filter row: storage (All / Shelves / Boxes / 🚪 In rotation) left, brand tabs for brands present in the collection plus Other, right-aligned. Nike logo from the Simple Icons CDN, Jordan from `static/logos/jumpman.svg` (red via CSS filter); logos turn white when active. Clicking an active brand tab deselects it. Storage and brand filters combine.
 
 **Brand logos** — `.brand-logo { height: 16px; }`, `.filter-tab .brand-logo { height: 28px; }`, `.brand-logo-jordan` red filter, `.filter-tab.active .brand-logo` white.
 
 **What to Wear? picker** (`js/picker.js`):
-- Summer: everything except Boxes + Winter.
+- Summer: everything except Boxes + Winter (In rotation is treated like Shelves).
 - Winter: everything except season Summer (shelved too).
 - Casual → Casual + Office; Office → Office only. Workout/Vacation/Beater/Special Occasions not yet in the picker.
 - 5-card carousel, middle card is the pick.

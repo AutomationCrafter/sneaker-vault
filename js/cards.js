@@ -1,8 +1,9 @@
-// Shared card / tag rendering, used by the collection, shelves, boxes and picker.
+// Shared card / tag rendering, used by the collection, shelves, boxes, rotation and picker.
 
 export const BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other'];
 export const OCCASIONS = ['Special Occasions', 'Office', 'Casual', 'Workout', 'Vacation', 'Beater'];
 export const SIZES = ['44.5', '45'];
+export const STORAGE_PLACES = ['Shelves', 'Boxes', 'In rotation'];
 
 const OCCASION_CLASS = {
     'Special Occasions': 'tag-special',

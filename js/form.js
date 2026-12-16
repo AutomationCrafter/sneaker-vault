@@ -1,5 +1,5 @@
 // Shared add/edit form fields.
-import { BRANDS, OCCASIONS, SIZES, esc } from './cards.js';
+import { BRANDS, OCCASIONS, SIZES, STORAGE_PLACES, esc } from './cards.js';
 
 function options(values, selected) {
     return '<option value="">— Select —</option>'
@@ -38,7 +38,7 @@ export function fieldsHtml(s = {}) {
         </div>
         <div class="col-md-4">
             <label class="form-label">Storage Place</label>
-            <select name="storage_place" class="form-select">${options(['Shelves', 'Boxes'], s.storage_place)}</select>
+            <select name="storage_place" class="form-select">${options(STORAGE_PLACES, s.storage_place)}</select>
         </div>
         <div class="col-md-4">
             <label class="form-label">Size</label>

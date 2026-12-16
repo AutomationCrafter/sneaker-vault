@@ -90,9 +90,9 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 - Casual → Casual + Office; Office → Office only. Workout/Vacation/Beater/Special Occasions not yet in the picker.
 - 5-card carousel, middle card is the pick.
 
-**Mobile layout** — breakpoints in one block at the end of `style.css`. Below 992px the navbar is a 2×2 grid (brand + Add/Sign out, What to wear? + weather); below 768px the filter row scrolls sideways, the editor panels stack, form fields are 16px (no iOS zoom on focus) and the picker shows 3 cards. The picker panel slides with `transform`, not `bottom`.
+**Mobile layout** — breakpoints in one block at the end of `style.css`. Below 992px the navbar is a 2×2 grid (brand + Add/Sign out, What to wear? + weather); below 768px the filter row scrolls sideways, the editor panels stack, form fields are 16px (no iOS zoom on focus), the weather widget drops its condition text (fits 320px) and the picker shows 3 cards. The picker panel slides with `transform`, not `bottom`.
 
-**Installable app** — every page links `manifest.webmanifest` (standalone, theme `#ff6200`) plus an apple-touch-icon. No service worker; Chrome no longer requires one to install. New pages must copy the three manifest/theme/icon lines in `<head>`.
+**Installable app** — every page links `manifest.webmanifest` (standalone, theme `#ff6200`) plus an apple-touch-icon. No service worker; Chrome no longer requires one to install. `layout.js` catches `beforeinstallprompt` and shows its own install banner (dismissal kept in `localStorage` `sv-install-dismissed`), because Chrome's own Android prompt rarely appears. New pages must copy the three manifest/theme/icon lines in `<head>`.
 
 **Weather** — `js/weather.js` calls Open-Meteo for Amsterdam (52.3676, 4.9041) from the browser; widget stays hidden on failure.
 

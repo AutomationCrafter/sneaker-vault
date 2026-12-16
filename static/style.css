@@ -33,15 +33,69 @@ body {
 .navbar .nav-inner {
     position: relative;
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 1rem;
 }
 .nav-inner .navbar-brand { margin-right: auto; }
-.nav-actions {
+/* Desktop: weather, Add and menu sit in one row on the right */
+.nav-tools { display: flex; align-items: center; gap: 0.75rem; order: 1; }
+.nav-inner .btn-add { order: 2; white-space: nowrap; }
+.nav-inner .nav-menu { order: 3; }
+@media (min-width: 768px) {
+    .nav-tools { display: contents; }
+}
+
+/* ⋯ account menu */
+.nav-menu { position: relative; }
+.nav-menu-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    fill: currentColor;
     display: flex;
     align-items: center;
-    gap: 1rem;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
 }
+.nav-menu-btn:hover, .nav-menu-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.nav-menu-list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    min-width: 200px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    padding: 0.4rem;
+    z-index: 50;
+}
+.nav-menu-user {
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding: 0.4rem 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.3rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nav-menu-user:empty { display: none; }
+.nav-menu-item {
+    display: block;
+    padding: 0.5rem 0.6rem;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.nav-menu-item:hover { background: var(--surface2); color: #d32f2f; }
 
 .navbar-brand {
     font-family: 'Bebas Neue', sans-serif;
@@ -96,15 +150,6 @@ body {
 .btn-cancel:hover { color: var(--text); border-color: var(--muted); }
 
 /* ── Subtle Nav Links ── */
-.nav-link-subtle {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    transition: color 0.2s;
-}
-.nav-link-subtle:hover { color: var(--accent); }
 
 /* ── Filter Tabs ── */
 .filter-tabs { display: flex; gap: 0.5rem; }
@@ -390,6 +435,7 @@ body {
 .weather-temp { font-weight: 600; color: var(--text); }
 .weather-divider { opacity: 0.4; }
 .weather-rain { color: #4a90d9; font-weight: 500; }
+.rain-drop { display: none; font-size: 0.75rem; margin-right: 1px; }
 
 /* ── Navbar Center ── */
 .navbar-center {
@@ -739,25 +785,45 @@ body.auth-pending main { visibility: hidden; }
 
 /* ── Phones and small tablets ── */
 @media (max-width: 991.98px) {
-    /* Navbar: brand + actions on top, What to wear? + weather below */
-    .navbar .nav-inner {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas: "brand actions" "wear weather";
-        row-gap: 0.75rem;
-    }
-    .nav-inner .navbar-brand { grid-area: brand; margin: 0; padding: 0; }
-    .nav-actions { grid-area: actions; gap: 0.75rem; }
-    .navbar-center { grid-area: wear; position: static; transform: none; justify-self: start; }
-    .nav-inner .weather-widget { grid-area: weather; justify-self: end; }
+    /* Tablets: one row, What to wear? no longer centred absolutely so nothing overlaps */
+    .navbar .nav-inner { gap: 0.75rem; }
+    .rain-drop { display: inline; }
+    .rain-word { display: none; }
+    .navbar-center { position: static; transform: none; }
+    .weather-condition, .weather-condition + .weather-divider { display: none; }
 }
 
 @media (max-width: 767.98px) {
+    /* Navbar: brand + weather + ⋯ on top, two equal buttons below */
+    .navbar .nav-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 0.5rem;
+    }
+    .nav-inner .navbar-brand { order: 0; flex: 1 1 calc(100% - 200px); /* fills row 1 so the buttons wrap to row 2 */ min-width: 0; overflow: hidden; text-overflow: clip; margin: 0; padding: 0; white-space: nowrap; }
+    .nav-tools { order: 1; gap: 0.5rem; }
+    /* Each button takes half of the second row */
+    .navbar-center { order: 2; flex: 1 1 calc(50% - 0.25rem); position: static; transform: none; }
+    .nav-inner .btn-add { order: 3; flex: 1 1 calc(50% - 0.25rem); }
+    .navbar-center .btn-wear, .nav-inner .btn-add {
+        width: 100%;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        padding: 0 0.75rem;
+        font-size: 0.9rem;
+    }
+    /* Add is the secondary action: outlined, so the two buttons don't compete */
+    .nav-inner .btn-add {
+        background: var(--surface);
+        border: 1.5px solid var(--accent);
+        color: var(--accent);
+    }
     .navbar { padding: 0.75rem 0; }
-    .navbar-brand { font-size: 1.5rem; }
-    .btn-add { padding: 0.4rem 0.9rem; }
-    .btn-add-long { display: none; }
-    .btn-wear { padding: 0.45rem 1rem; }
+    .navbar-brand { font-size: 1.4rem; letter-spacing: 1.5px; }
     /* Icon already says it: drop the condition text so the widget fits narrow phones */
     .weather-widget { padding: 0.3rem 0.7rem; gap: 0.3rem; }
     .weather-condition, .weather-condition + .weather-divider { display: none; }
@@ -829,4 +895,15 @@ body.auth-pending main { visibility: hidden; }
     font-size: 1rem;
     padding: 0.25rem 0.4rem;
     cursor: pointer;
+}
+
+@media (max-width: 399.98px) {
+    .navbar-brand { font-size: 1.25rem; letter-spacing: 1px; }
+    .weather-widget { padding: 0.3rem 0.55rem; }
+    .display-title { font-size: 2.1rem; }
+}
+
+@media (max-width: 339.98px) {
+    /* Smallest phones: weather shows just icon + temperature */
+    .weather-rain, .weather-temp + .weather-divider { display: none; }
 }

@@ -40,6 +40,6 @@ export async function renderWeather(el) {
         <span class="weather-divider">·</span>
         <span class="weather-condition">${w.condition}</span>
         <span class="weather-divider">·</span>
-        <span class="weather-rain">${w.rain}% rain</span>`;
+        <span class="weather-rain"><span class="rain-drop">💧</span>${w.rain}%<span class="rain-word"> rain</span></span>`;
     el.style.display = '';
 }

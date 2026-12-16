@@ -11,10 +11,18 @@ const NAV_HTML = `
         <div class="navbar-center">
             <button class="btn-wear" id="openPicker">What to wear?</button>
         </div>
-        <div class="weather-widget" id="weatherWidget" style="display:none;"></div>
-        <div class="nav-actions">
-            <a href="add.html" class="btn btn-add">+ Add<span class="btn-add-long"> Sneaker</span></a>
-            <a href="#" class="nav-link-subtle" id="signOut">Sign out</a>
+        <a href="add.html" class="btn btn-add">+ Add Sneaker</a>
+        <div class="nav-tools">
+            <div class="weather-widget" id="weatherWidget" style="display:none;"></div>
+            <div class="nav-menu">
+                <button class="nav-menu-btn" id="navMenuBtn" aria-label="Account menu" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                </button>
+                <div class="nav-menu-list" id="navMenuList" hidden>
+                    <div class="nav-menu-user" id="navMenuUser"></div>
+                    <a href="#" class="nav-menu-item" id="signOut">Sign out</a>
+                </div>
+            </div>
         </div>
     </div>
 </nav>
@@ -94,9 +102,24 @@ export async function initLayout() {
     const session = await requireAuth();
     document.body.insertAdjacentHTML('afterbegin', NAV_HTML);
     document.getElementById('signOut').addEventListener('click', e => { e.preventDefault(); signOut(); });
+    initNavMenu(session);
     renderWeather(document.getElementById('weatherWidget'));
     initPicker(fetchAllSneakers);
     return session;
+}
+
+// Small ⋯ menu that keeps Sign out out of plain sight.
+function initNavMenu(session) {
+    const btn = document.getElementById('navMenuBtn');
+    const list = document.getElementById('navMenuList');
+    document.getElementById('navMenuUser').textContent = session?.user?.email || '';
+    const setOpen = open => {
+        list.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', e => { e.stopPropagation(); setOpen(list.hidden); });
+    document.addEventListener('click', e => { if (!list.hidden && !list.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
 }
 
 export function showError(message) {

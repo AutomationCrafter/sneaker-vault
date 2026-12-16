@@ -39,6 +39,7 @@ static/
   icons/                 # App icons (192, 512, apple-touch-icon 180)
 scripts/
   migrate_sqlite_to_supabase.py   # One-off SQLite → Supabase import (already run)
+  bump-version.sh                 # Sets the ?v= cache-busting version on all JS/CSS links
 ```
 
 Pages are plain HTML with an inline `<script type="module">`; each calls `initLayout()` first, which checks the session and injects the navbar and picker. `body.auth-pending` hides `<main>` until the session is confirmed.
@@ -94,6 +95,8 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 **Mobile layout** — breakpoints in one block at the end of `style.css`. Navbar: desktop is one row (brand, centred What to wear?, weather, + Add Sneaker, ⋯ menu); 768–991px the same row without centring; below 768px it wraps to brand + weather + ⋯ on top and two equal half-width buttons (What to wear? filled, + Add Sneaker outlined) below. Sign out lives in the ⋯ menu (`initNavMenu` in `layout.js`, shows the signed-in email). Weather shows 💧 instead of the word "rain" below 992px and only the temperature below 340px. Below 768px also the filter row scrolls sideways, the editor panels stack, form fields are 16px (no iOS zoom on focus), the weather widget drops its condition text (fits 320px) and the picker shows 3 cards. The picker panel slides with `transform`, not `bottom`.
 
 **Installable app** — every page links `manifest.webmanifest` (standalone, theme `#ff6200`) plus an apple-touch-icon. No service worker; Chrome no longer requires one to install. `layout.js` catches `beforeinstallprompt` and shows its own install banner (dismissal kept in `localStorage` `sv-install-dismissed`), because Chrome's own Android prompt rarely appears. New pages must copy the three manifest/theme/icon lines in `<head>`.
+
+**Cache-busting** — every local module import (`from './js/x.js?v=…'`, also between files in `js/`) and the `style.css` link carry the same `?v=` version. GitHub Pages lets browsers cache files for 10 minutes, so without it a phone can combine a fresh file with an old cached one and the page stays white (happened with `STORAGE_PLACES` on 2026-12-16). **Run `scripts/bump-version.sh` in every PR that changes JS or CSS.** Keep the version identical everywhere: the same module under two URLs loads twice (two Supabase clients). New imports must include `?v=` too; the script fixes them.
 
 **Weather** — `js/weather.js` calls Open-Meteo for Amsterdam (52.3676, 4.9041) from the browser; widget stays hidden on failure.
 

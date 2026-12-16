@@ -1,5 +1,5 @@
 // "What to wear?" picker: same eligibility rules as the Flask version.
-import { esc, shuffle } from './cards.js';
+import { esc, shuffle } from './cards.js?v=20261216b';
 
 export function getEligible(sneakers, season, occasion) {
     return sneakers.filter(s => {

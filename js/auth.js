@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { supabase } from './supabase.js?v=20261216b';
 
 // Resolve with the session, or send the visitor to the login page.
 export async function requireAuth() {

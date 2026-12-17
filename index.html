@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="static/style.css?v=20261217e">
+    <link rel="stylesheet" href="static/style.css?v=20261217f">
     <title>Sneaker Vault — My Collection</title>
 </head>
 <body class="auth-pending">
@@ -19,14 +19,15 @@
         <span class="count-badge" id="countBadge"></span>
     </div>
 
-    <div class="filter-tabs mb-2" id="filterTabs">
+    <div class="filter-tabs mb-4" id="filterTabs">
         <button class="filter-tab active" data-filter="all">All</button>
         <button class="filter-tab" data-filter="Shelves">Shelves</button>
         <button class="filter-tab" data-filter="Boxes">Boxes</button>
         <button class="filter-tab" data-filter="In rotation" title="At the door">🚪 In rotation</button>
+        <span class="filter-divider"></span>
+        <div id="tagTabs" class="tag-tabs"></div>
         <div id="brandTabs" class="brand-tabs"></div>
     </div>
-    <div class="filter-tabs filter-tabs-sub mb-4" id="tagTabs"></div>
 
     <div class="row g-3 g-md-4" id="sneakerGrid"></div>
 
@@ -50,8 +51,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script type="module">
-import { initLayout, fetchAllSneakers, showError } from './js/layout.js?v=20261217e';
-import { buildCard, brandDisplay, esc, shuffle, OCCASIONS } from './js/cards.js?v=20261217e';
+import { initLayout, fetchAllSneakers, showError } from './js/layout.js?v=20261217f';
+import { buildCard, brandDisplay, esc, shuffle, OCCASIONS } from './js/cards.js?v=20261217f';
 
 const PAGE_SIZE = 12;
 
@@ -73,7 +74,6 @@ document.getElementById('countBadge').textContent = all.length + ' pairs';
 
 if (all.length === 0) {
     document.getElementById('filterTabs').style.display = 'none';
-    document.getElementById('tagTabs').style.display = 'none';
     document.getElementById('emptyState').style.display = '';
 } else {
     // Brand tabs: brands present in the collection, then Other.
@@ -86,7 +86,7 @@ if (all.length === 0) {
     // Occasion chips: only occasions present in the collection.
     const present = new Set(all.map(s => s.occasion).filter(Boolean));
     document.getElementById('tagTabs').innerHTML = OCCASIONS.filter(v => present.has(v))
-        .map(v => `<button class="filter-tab tag-tab" data-group="occasion" data-value="${esc(v)}">${esc(v)}</button>`)
+        .map(v => `<button class="filter-tab tag-tab" data-group="occasion" data-value="${esc(v)}">${esc(v === 'Special Occasions' ? 'Special' : v)}</button>`)
         .join('');
 }
 

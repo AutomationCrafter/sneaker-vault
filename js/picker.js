@@ -1,5 +1,5 @@
 // "What to wear?" picker: same eligibility rules as the Flask version.
-import { esc, shuffle } from './cards.js?v=20261217e';
+import { esc, shuffle } from './cards.js?v=20261217f';
 
 // Occasion button → which occasions it includes. Casual is the everyday tier:
 // office pairs, vacation pairs and beaters are all fine for a casual day.

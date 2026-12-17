@@ -128,7 +128,8 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 
 ## Active TODOs
 
-1. More filter tags on the homepage: season (occasion done)
-2. Sneaker search: a small search icon that expands into a search field
-3. Brand logo on homepage cards instead of brand text
-4. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"
+1. ~~Better sneaker outline SVG~~ (done: high-top outline)
+2. More filter tags on the homepage: season (occasion done)
+3. Sneaker search: a small search icon that expands into a search field
+4. Brand logo on homepage cards instead of brand text
+5. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"

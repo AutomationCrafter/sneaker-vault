@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="static/style.css?v=20261217g">
+    <link rel="stylesheet" href="static/style.css?v=20261217h">
     <title>Sneaker Vault</title>
 </head>
 <body class="auth-pending">
@@ -20,9 +20,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script type="module">
-import { initLayout, showError } from './js/layout.js?v=20261217g';
-import { supabase, TABLE } from './js/supabase.js?v=20261217g';
-import { esc } from './js/cards.js?v=20261217g';
+import { initLayout, showError } from './js/layout.js?v=20261217h';
+import { supabase, TABLE } from './js/supabase.js?v=20261217h';
+import { esc } from './js/cards.js?v=20261217h';
+import { openViewer } from './js/viewer.js?v=20261217h';
 
 await initLayout();
 
@@ -48,7 +49,10 @@ if (error) {
         <div class="col-md-6">
             <div class="detail-img-wrap">
                 ${views[0]
-                    ? `<img src="${esc(views[0].url)}" alt="${esc(s.model_name)}" class="detail-img" id="detailImg">`
+                    ? `<img src="${esc(views[0].url)}" alt="${esc(s.model_name)}" class="detail-img" id="detailImg">
+                       <button type="button" class="detail-zoom" id="zoomBtn" aria-label="View full screen">
+                           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>
+                       </button>`
                     : '<div class="detail-img-placeholder">👟</div>'}
             </div>
             ${views.length > 1 ? `
@@ -79,8 +83,17 @@ if (error) {
         </div>
     </div>`;
 
+    // Tap the picture (or the magnifier) for the full-screen viewer, starting at the view shown.
+    let current = 0;
+    if (views.length) {
+        const open = () => openViewer(views, current, `${s.brand} ${s.model_name}`);
+        document.getElementById('detailImg').addEventListener('click', open);
+        document.getElementById('zoomBtn').addEventListener('click', open);
+    }
+
     document.querySelectorAll('.detail-thumb').forEach(btn => btn.addEventListener('click', () => {
-        const v = views[btn.dataset.i];
+        current = +btn.dataset.i;
+        const v = views[current];
         document.getElementById('detailImg').src = v.url;
         document.getElementById('detailImg').alt = `${s.model_name} — ${v.label.toLowerCase()} view`;
         document.querySelectorAll('.detail-thumb').forEach(b => {

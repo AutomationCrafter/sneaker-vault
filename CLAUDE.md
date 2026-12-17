@@ -31,6 +31,7 @@ js/
   form.js        # Add/edit form fields, readForm()
   editor.js      # Image framing editor
   picker.js      # What to Wear? picker
+  viewer.js      # Full-screen picture viewer on the detail page
   weather.js     # Open-Meteo (Amsterdam)
 static/
   style.css              # All custom styles
@@ -112,6 +113,8 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 **Installable app** — every page links `manifest.webmanifest` (standalone, theme `#ff6200`) plus an apple-touch-icon. No service worker; Chrome no longer requires one to install. `layout.js` catches `beforeinstallprompt` and shows its own install banner (dismissal kept in `localStorage` `sv-install-dismissed`), because Chrome's own Android prompt rarely appears. New pages must copy the three manifest/theme/icon lines in `<head>`.
 
 **Cache-busting** — every local module import (`from './js/x.js?v=…'`, also between files in `js/`) and the `style.css` link carry the same `?v=` version. GitHub Pages lets browsers cache files for 10 minutes, so without it a phone can combine a fresh file with an old cached one and the page stays white (happened with `STORAGE_PLACES` on 2026-12-16). **Run `scripts/bump-version.sh` in every PR that changes JS or CSS.** Keep the version identical everywhere: the same module under two URLs loads twice (two Supabase clients). New imports must include `?v=` too; the script fixes them.
+
+**Full-screen viewer** (`js/viewer.js`) — on `sneaker.html`, tapping the picture or the magnifier button opens the shown view full screen. Pinch or wheel/trackpad zooms (up to 5×) around the finger/cursor, double-tap/click toggles 2.5×, drag pans when zoomed (clamped so no empty edges). At 1× a horizontal swipe, the ‹ › arrow buttons, the dots or the arrow keys switch between Main/Profile/Top (only views that exist). Esc, ✕ or the phone's back button close it (it pushes a history entry). Zoom is never stored.
 
 **Weather** — `js/weather.js` calls Open-Meteo for Amsterdam (52.3676, 4.9041) from the browser; widget stays hidden on failure.
 

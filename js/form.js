@@ -1,5 +1,5 @@
 // Shared add/edit form fields.
-import { BRANDS, OCCASIONS, SIZES, STORAGE_PLACES, esc } from './cards.js?v=20261217d';
+import { BRANDS, OCCASIONS, SIZES, STORAGE_PLACES, esc } from './cards.js?v=20261217e';
 
 function options(values, selected) {
     return '<option value="">— Select —</option>'

@@ -35,7 +35,7 @@ js/
   weather.js     # Open-Meteo (Amsterdam)
 static/
   style.css              # All custom styles
-  sneaker-outline.svg    # Overlay for image editor
+  sneaker-outline.svg    # Overlay for image editor (high-top side view, toe left, 4:3 viewBox)
   logos/jumpman.svg      # Jordan logo
   icons/                 # App icons (192, 512, apple-touch-icon 180)
 scripts/
@@ -91,7 +91,7 @@ A second Supabase Auth account lets Claude open the live site with the real coll
 ```css
 transform: translate(calc(-50% + X%), calc(-50% + Y%)) scale(zoom)
 ```
-The editor uses pointer events: one pointer (mouse or finger) drags, converted to % of canvas size; two fingers pinch to zoom; the mouse wheel zooms too. The canvas has `touch-action: none` so the page doesn't scroll while editing. Cards on index, shelves, boxes and rotation all apply it.
+The editor uses pointer events: one pointer (mouse or finger) drags, converted to % of canvas size; two fingers pinch to zoom; the mouse wheel zooms too. The canvas has `touch-action: none` so the page doesn't scroll while editing. The overlay `static/sneaker-outline.svg` is a generic high-top side view (no logos), toe left, with a 4:3 viewBox matching the canvas, so it needs no CSS offset; ⇄ Flip mirrors it. It keeps the old outline's footprint (x 45–355, sole at y 250) so earlier framings still line up. It's only a guide: framing values never depend on it. Cards on index, shelves, boxes and rotation all apply it.
 
 **Collection & infinite scroll** — `index.html` fetches all pairs in one query, shuffles once (Fisher–Yates) and renders 12 at a time as the sentinel scrolls into view. Filters are applied client-side.
 
@@ -128,8 +128,7 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 
 ## Active TODOs
 
-1. Better sneaker outline SVG
-2. More filter tags on the homepage: season (occasion done)
-3. Sneaker search: a small search icon that expands into a search field
-4. Brand logo on homepage cards instead of brand text
-5. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"
+1. More filter tags on the homepage: season (occasion done)
+2. Sneaker search: a small search icon that expands into a search field
+3. Brand logo on homepage cards instead of brand text
+4. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"

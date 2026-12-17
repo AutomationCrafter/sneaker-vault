@@ -964,7 +964,7 @@ body.viewer-open { overflow: hidden; }
     pointer-events: none;
     z-index: 2;
     transition: transform 0.2s;
-    transform: translateY(10%);
+    transform: none;
 }
 
 /* Preview card */

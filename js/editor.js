@@ -82,7 +82,7 @@ export function initEditor({ zoom = 1, x = 0, y = 0 } = {}) {
     document.getElementById('resetImg').addEventListener('click', () => { state.zoom = 1; state.x = 0; state.y = 0; apply(); });
     document.getElementById('flipOutline').addEventListener('click', () => {
         flipped = !flipped;
-        outline.style.transform = flipped ? 'translateY(10%) scaleX(-1)' : 'translateY(10%) scaleX(1)';
+        outline.style.transform = flipped ? 'scaleX(-1)' : 'none';
     });
 
     const urlInput = document.getElementById('imageUrlInput');

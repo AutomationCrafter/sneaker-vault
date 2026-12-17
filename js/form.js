@@ -1,5 +1,5 @@
 // Shared add/edit form fields.
-import { BRANDS, OCCASIONS, SIZES, STORAGE_PLACES, esc } from './cards.js?v=20261217f';
+import { BRANDS, OCCASIONS, SIZES, STORAGE_PLACES, esc } from './cards.js?v=20261217g';
 
 function options(values, selected) {
     return '<option value="">— Select —</option>'
@@ -28,6 +28,14 @@ export function fieldsHtml(s = {}) {
             <label class="form-label">Image URL</label>
             <input type="url" name="image_url" id="imageUrlInput" class="form-control" placeholder="https://..." value="${esc(s.image_url)}">
         </div>
+        <div class="col-md-6">
+            <label class="form-label">Profile View URL <span class="form-optional">(optional)</span></label>
+            <input type="url" name="image_profile_url" class="form-control" placeholder="https://... side view" value="${esc(s.image_profile_url)}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Top View URL <span class="form-optional">(optional)</span></label>
+            <input type="url" name="image_top_url" class="form-control" placeholder="https://... from above" value="${esc(s.image_top_url)}">
+        </div>
         <div class="col-md-4">
             <label class="form-label">Season</label>
             <select name="season" class="form-select">${options(['Summer', 'Winter'], s.season)}</select>
@@ -43,6 +51,10 @@ export function fieldsHtml(s = {}) {
         <div class="col-md-4">
             <label class="form-label">Size</label>
             <select name="size" class="form-select">${options(SIZES, s.size)}</select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Style Code <span class="form-optional">(optional)</span></label>
+            <input type="text" name="style_code" class="form-control" placeholder="e.g. HF3450-800" value="${esc(s.style_code)}">
         </div>`;
 }
 
@@ -50,7 +62,7 @@ export function fieldsHtml(s = {}) {
 export function readForm(form) {
     const fd = new FormData(form);
     const out = {};
-    for (const key of ['brand', 'model_name', 'nickname', 'colorway', 'image_url', 'season', 'occasion', 'storage_place', 'size']) {
+    for (const key of ['brand', 'model_name', 'nickname', 'colorway', 'image_url', 'image_profile_url', 'image_top_url', 'season', 'occasion', 'storage_place', 'size', 'style_code']) {
         const v = (fd.get(key) ?? '').toString();
         out[key] = v === '' ? null : v;
     }

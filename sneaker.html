@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="static/style.css?v=20261217f">
+    <link rel="stylesheet" href="static/style.css?v=20261217g">
     <title>Sneaker Vault</title>
 </head>
 <body class="auth-pending">
@@ -20,9 +20,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script type="module">
-import { initLayout, showError } from './js/layout.js?v=20261217f';
-import { supabase, TABLE } from './js/supabase.js?v=20261217f';
-import { esc } from './js/cards.js?v=20261217f';
+import { initLayout, showError } from './js/layout.js?v=20261217g';
+import { supabase, TABLE } from './js/supabase.js?v=20261217g';
+import { esc } from './js/cards.js?v=20261217g';
 
 await initLayout();
 
@@ -37,14 +37,28 @@ if (error) {
     const field = (label, value) => value
         ? `<div class="detail-field"><span class="field-label">${label}</span><span class="field-value">${esc(value)}</span></div>`
         : '';
+    // Main picture plus the optional profile and top views; empty ones are left out.
+    const views = [
+        { label: 'Main', url: s.image_url },
+        { label: 'Profile', url: s.image_profile_url },
+        { label: 'Top', url: s.image_top_url },
+    ].filter(v => v.url);
     document.getElementById('detail').innerHTML = `
     <div class="row g-4 g-md-5 align-items-start">
         <div class="col-md-6">
             <div class="detail-img-wrap">
-                ${s.image_url
-                    ? `<img src="${esc(s.image_url)}" alt="${esc(s.model_name)}" class="detail-img">`
+                ${views[0]
+                    ? `<img src="${esc(views[0].url)}" alt="${esc(s.model_name)}" class="detail-img" id="detailImg">`
                     : '<div class="detail-img-placeholder">👟</div>'}
             </div>
+            ${views.length > 1 ? `
+            <div class="detail-thumbs" role="tablist" aria-label="Views">
+                ${views.map((v, i) => `
+                <button type="button" class="detail-thumb${i === 0 ? ' active' : ''}" data-i="${i}" role="tab" aria-selected="${i === 0}">
+                    <span class="detail-thumb-img"><img src="${esc(v.url)}" alt="" loading="lazy"></span>
+                    <span class="detail-thumb-label">${v.label}</span>
+                </button>`).join('')}
+            </div>` : ''}
         </div>
         <div class="col-md-6">
             <div class="detail-brand">${esc(s.brand)}</div>
@@ -56,6 +70,7 @@ if (error) {
                 ${field('Occasion', s.occasion)}
                 ${field('Storage', s.storage_place)}
                 ${field('Size', s.size)}
+                ${field('Style Code', s.style_code)}
             </div>
             <div class="detail-actions mt-5">
                 <a href="edit.html?id=${encodeURIComponent(s.id)}" class="btn btn-edit">Edit</a>
@@ -63,6 +78,16 @@ if (error) {
             </div>
         </div>
     </div>`;
+
+    document.querySelectorAll('.detail-thumb').forEach(btn => btn.addEventListener('click', () => {
+        const v = views[btn.dataset.i];
+        document.getElementById('detailImg').src = v.url;
+        document.getElementById('detailImg').alt = `${s.model_name} — ${v.label.toLowerCase()} view`;
+        document.querySelectorAll('.detail-thumb').forEach(b => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn);
+        });
+    }));
 
     document.getElementById('deleteBtn').addEventListener('click', async () => {
         if (!confirm('Delete this sneaker?')) return;

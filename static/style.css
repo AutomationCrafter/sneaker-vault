@@ -889,6 +889,9 @@ body.auth-pending main { visibility: hidden; }
         overflow-y: auto;
     }
     .picker-controls { flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+    /* Label above its toggle, so four occasion buttons fit in one row at 320px */
+    .picker-control-group { flex-direction: column; gap: 0.35rem; }
+    .toggle-btn { padding: 0.3rem 0.7rem; }
     .sneaker-carousel { column-gap: 0.5rem; perspective: 800px; }
     .carousel-card { --card-w: 150px; }
     .carousel-arrow { display: none; }   /* swipe instead */

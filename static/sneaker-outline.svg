@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- High-top side view, toe pointing left like most product photos (drawn toe-right, mirrored by the group). Viewbox matches the 4:3 editor canvas. -->
-  <g transform="translate(400 0) scale(-1 1)">
+  <!-- High-top side view, toe pointing left like most product photos (drawn toe-right; the group mirrors it and puts it on the old outline's footprint: x 45-355, sole at y 250). Viewbox matches the 4:3 editor canvas. -->
+  <g transform="matrix(-0.9657 0 0 0.9657 401.34 22.1)">
   <!-- Silhouette: sole, toe box, lace line, tongue, high collar, heel -->
   <path d="
     M 50 236

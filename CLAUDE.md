@@ -82,7 +82,9 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 
 **Collection & infinite scroll** — `index.html` fetches all pairs in one query, shuffles once (Fisher–Yates) and renders 12 at a time as the sentinel scrolls into view. Filters are applied client-side.
 
-**Brand filter** — `BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other']` in `js/cards.js`. Filter row: storage (All / Shelves / Boxes / 🚪 In rotation) left, brand tabs for brands present in the collection plus Other, right-aligned. Nike logo from the Simple Icons CDN, Jordan from `static/logos/jumpman.svg` (red via CSS filter); logos turn white when active. Clicking an active brand tab deselects it. Storage and brand filters combine.
+**Filter row** — one row on `index.html`: storage (All / Shelves / Boxes / 🚪 In rotation) left, then a thin divider and occasion chips (`#tagTabs`, only occasions present in the collection, in `OCCASIONS` order; "Special Occasions" is labelled "Special"), then brand tabs right-aligned. Occasion is an exact match (Casual = only Casual, unlike the picker). Clicking an active occasion or brand chip deselects it. Storage, occasion and brand combine (AND); when nothing matches, "No pairs match these filters" with a Clear filters button. Desktop: chips a bit tighter (≥768px) so all fit on one row at 1280px; narrower desktops wrap the brands to a second line. Phone: one row that scrolls sideways. No season filter yet (Michel's choice, 2026-12-17).
+
+**Brand tabs** — `BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other']` in `js/cards.js`. Tabs for brands present in the collection plus Other. Nike logo from the Simple Icons CDN, Jordan from `static/logos/jumpman.svg` (red via CSS filter); logos turn white when active.
 
 **Brand logos** — `.brand-logo { height: 16px; }`, `.filter-tab .brand-logo { height: 28px; }`, `.brand-logo-jordan` red filter, `.filter-tab.active .brand-logo` white.
 
@@ -113,7 +115,7 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 
 1. Better sneaker outline SVG
 2. Add more pictures on the detail page: profile and top view images
-3. More filter tags on the homepage (occasion, season)
+3. More filter tags on the homepage: season (occasion done)
 4. Sneaker search: a small search icon that expands into a search field
 5. Brand logo on homepage cards instead of brand text
 6. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"

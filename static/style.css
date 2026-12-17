@@ -586,25 +586,28 @@ body {
 .carousel-wrap.dragging { cursor: grabbing; }
 
 .sneaker-carousel {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    width: max-content;
-    will-change: transform;
+    position: relative;
+    column-gap: 1rem;           /* space between cards on the wheel (read by picker.js) */
+    height: 260px;
+    perspective: 1100px;
+    perspective-origin: 50% 50%;
+    transform-style: preserve-3d;
 }
 
 .carousel-card {
     --card-w: 200px;
-    flex-shrink: 0;
     width: var(--card-w);
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--card-w) / 2);
+    backface-visibility: hidden;
     background: var(--surface);
     border: 2px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
     text-align: center;
     transition: border-color 0.2s, box-shadow 0.2s;
-    will-change: transform, opacity;
+    will-change: transform, filter;
 }
 .carousel-card.center {
     border-color: var(--accent);
@@ -886,7 +889,7 @@ body.auth-pending main { visibility: hidden; }
         overflow-y: auto;
     }
     .picker-controls { flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
-    .sneaker-carousel { gap: 0.5rem; }
+    .sneaker-carousel { column-gap: 0.5rem; perspective: 800px; }
     .carousel-card { --card-w: 150px; }
     .carousel-arrow { display: none; }   /* swipe instead */
 }

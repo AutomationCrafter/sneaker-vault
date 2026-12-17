@@ -1,5 +1,5 @@
 // "What to wear?" picker: same eligibility rules as the Flask version.
-import { esc, shuffle } from './cards.js?v=20261217a';
+import { esc, shuffle } from './cards.js?v=20261217b';
 
 export function getEligible(sneakers, season, occasion) {
     return sneakers.filter(s => {
@@ -49,23 +49,31 @@ function createCarousel(wrap, track) {
     let anim = null;    // running requestAnimationFrame id
     let step = 0;       // card width + gap, in px
 
+    let radius = 0;     // wheel radius, in px
+    const ANGLE = 30;   // degrees between two neighbouring cards on the wheel
+
+    // Cards sit on the rim of a wheel seen from the front (a round 3D carousel).
+    // The radius is chosen so neighbouring cards just don't touch.
     function measure() {
-        if (cards.length < 2) { step = cards[0]?.offsetWidth || 0; return; }
-        step = cards[1].offsetLeft - cards[0].offsetLeft;
+        if (!cards.length) return;
+        const w = cards[0].offsetWidth;
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 16;
+        radius = (w + gap) / (2 * Math.sin((ANGLE / 2) * Math.PI / 180));
+        step = (w + gap);   // px of drag per card
+        track.style.height = cards[0].offsetHeight + 'px';
     }
 
     function render() {
         if (!cards.length) return;
-        const cardW = cards[0].offsetWidth;
-        const x = wrap.clientWidth / 2 - cardW / 2 - pos * step;
-        track.style.transform = `translate3d(${x}px, 0, 0)`;
-        const lo = Math.max(0, Math.floor(pos) - 4), hi = Math.min(cards.length - 1, Math.ceil(pos) + 4);
         cards.forEach((c, i) => {
-            if (i < lo || i > hi) { c.style.opacity = '0'; return; }
-            const d = Math.abs(i - pos);
-            c.style.transform = `scale(${Math.max(0.6, 1.08 - d * 0.18)})`;
-            c.style.opacity = String(Math.max(0, 1 - d * 0.3));
-            c.style.zIndex = String(10 - Math.round(d));
+            const deg = (i - pos) * ANGLE;
+            if (Math.abs(deg) > 95) { c.style.visibility = 'hidden'; return; }
+            const rad = deg * Math.PI / 180;
+            c.style.visibility = '';
+            c.style.transform = `translateZ(${-radius}px) rotateY(${deg}deg) translateZ(${radius}px)`;
+            // Cards turning away get darker, like they leave the light
+            c.style.filter = `brightness(${(0.55 + 0.45 * Math.cos(rad)).toFixed(3)})`;
+            c.style.zIndex = String(100 - Math.round(Math.abs(deg)));
         });
     }
 

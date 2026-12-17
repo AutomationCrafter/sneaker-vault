@@ -54,6 +54,12 @@
 import { initLayout, fetchAllSneakers, showError } from './js/layout.js?v=202612171602';
 import { buildCard, brandDisplay, esc, shuffle, OCCASIONS } from './js/cards.js?v=202612171602';
 
+// Brands with their own filter tab; the rest is grouped under Other.
+const LOGO_BRANDS = ['Jordan', 'Nike'];
+function brandGroup(brand) {
+    return LOGO_BRANDS.includes(brand) ? brand : 'Other';
+}
+
 const PAGE_SIZE = 12;
 
 await initLayout();
@@ -76,16 +82,17 @@ if (all.length === 0) {
     document.getElementById('filterTabs').style.display = 'none';
     document.getElementById('emptyState').style.display = '';
 } else {
-    // Brand tabs: brands present in the collection, then Other.
-    const brands = [...new Set(all.map(s => s.brand).filter(Boolean))]
-        .filter(b => b !== 'Other').sort();
+    // Brand tabs: Jordan and Nike (when present) get their own logo tab; every
+    // other brand (Adidas, Puma, Reebok, Other, ...) falls under Other.
+    const present = new Set(all.map(s => s.brand));
+    const brands = LOGO_BRANDS.filter(b => present.has(b));
     document.getElementById('brandTabs').innerHTML = [...brands, 'Other']
         .map(b => `<button class="filter-tab brand-tab" data-brand="${esc(b)}">${brandDisplay(b)}</button>`)
         .join('');
 
     // Occasion chips: only occasions present in the collection.
-    const present = new Set(all.map(s => s.occasion).filter(Boolean));
-    document.getElementById('tagTabs').innerHTML = OCCASIONS.filter(v => present.has(v))
+    const occasions = new Set(all.map(s => s.occasion).filter(Boolean));
+    document.getElementById('tagTabs').innerHTML = OCCASIONS.filter(v => occasions.has(v))
         .map(v => `<button class="filter-tab tag-tab" data-group="occasion" data-value="${esc(v)}">${esc(v === 'Special Occasions' ? 'Special' : v)}</button>`)
         .join('');
 }
@@ -99,7 +106,7 @@ let shown = 0;
 function applyFilters() {
     visible = all.filter(s =>
         (currentFilter === 'all' || s.storage_place === currentFilter) &&
-        (currentBrand === 'all' || s.brand === currentBrand) &&
+        (currentBrand === 'all' || brandGroup(s.brand) === currentBrand) &&
         (tagFilter.occasion === 'all' || s.occasion === tagFilter.occasion));
     shown = 0;
     grid.innerHTML = '';

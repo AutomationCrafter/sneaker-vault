@@ -1,15 +1,25 @@
 // "What to wear?" picker: same eligibility rules as the Flask version.
-import { esc, shuffle } from './cards.js?v=20261217b';
+import { esc, shuffle } from './cards.js?v=20261217c';
+
+// Occasion button → which occasions it includes. Casual is the everyday tier:
+// office pairs, vacation pairs and beaters are all fine for a casual day.
+const OCCASION_TIERS = {
+    'Casual': ['Casual', 'Office', 'Vacation', 'Beater'],
+    'Office': ['Office'],
+    'Workout': ['Workout'],
+    'Special Occasions': ['Special Occasions'],
+};
 
 export function getEligible(sneakers, season, occasion) {
+    const tier = OCCASION_TIERS[occasion] || [occasion];
     return sneakers.filter(s => {
-        // Summer: exclude Boxed + Winter
-        if (season === 'Summer' && s.storage_place === 'Boxes' && s.season === 'Winter') return false;
+        if (!tier.includes(s.occasion)) return false;
+        // Summer: exclude Boxed + Winter, except for Special Occasions
+        // (those pairs are often boxed on purpose)
+        if (season === 'Summer' && s.storage_place === 'Boxes' && s.season === 'Winter'
+            && occasion !== 'Special Occasions') return false;
         // Winter: exclude all Summer sneakers, shelved too
         if (season === 'Winter' && s.season === 'Summer') return false;
-        // Occasion: Office = strict, Casual = Casual + Office
-        if (occasion === 'Office' && s.occasion !== 'Office') return false;
-        if (occasion === 'Casual' && s.occasion !== 'Casual' && s.occasion !== 'Office') return false;
         return true;
     });
 }

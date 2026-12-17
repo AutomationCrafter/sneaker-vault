@@ -87,9 +87,10 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 **Brand logos** — `.brand-logo { height: 16px; }`, `.filter-tab .brand-logo { height: 28px; }`, `.brand-logo-jordan` red filter, `.filter-tab.active .brand-logo` white.
 
 **What to Wear? picker** (`js/picker.js`):
-- Summer: everything except Boxes + Winter (In rotation is treated like Shelves).
-- Winter: everything except season Summer (shelved too).
-- Casual → Casual + Office; Office → Office only. Workout/Vacation/Beater/Special Occasions not yet in the picker.
+- Occasion buttons: Casual / Office / Workout / Special (`OCCASION_TIERS`). Casual → Casual + Office + Vacation + Beater; Office, Workout and Special Occasions → only their own occasion.
+- Summer: everything except Boxes + Winter (In rotation is treated like Shelves). Special Occasions skips this storage rule (often boxed on purpose).
+- Winter: everything except season Summer (shelved too), for every occasion.
+- Below 768px each label sits above its toggle so the four occasion buttons fit at 320px.
 - 5-card carousel, middle card is the pick.
 
 **Mobile layout** — breakpoints in one block at the end of `style.css`. Navbar: desktop is one row (brand, centred What to wear?, weather, + Add Sneaker, ⋯ menu); 768–991px the same row without centring; below 768px it wraps to brand + weather + ⋯ on top and two equal half-width buttons (What to wear? filled, + Add Sneaker outlined) below. Sign out lives in the ⋯ menu (`initNavMenu` in `layout.js`, shows the signed-in email). Weather shows 💧 instead of the word "rain" below 992px and only the temperature below 340px. Below 768px also the filter row scrolls sideways, the editor panels stack, form fields are 16px (no iOS zoom on focus), the weather widget drops its condition text (fits 320px) and the picker shows 3 cards. The picker panel slides with `transform`, not `bottom`.
@@ -110,10 +111,9 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 
 ## Active TODOs
 
-1. Workout (and other new tiers) in the What to Wear? picker
-2. Better sneaker outline SVG
-3. Add more pictures on the detail page: profile and top view images
-4. More filter tags on the homepage (occasion, season)
-5. Sneaker search: a small search icon that expands into a search field
-6. Brand logo on homepage cards instead of brand text
-7. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"
+1. Better sneaker outline SVG
+2. Add more pictures on the detail page: profile and top view images
+3. More filter tags on the homepage (occasion, season)
+4. Sneaker search: a small search icon that expands into a search field
+5. Brand logo on homepage cards instead of brand text
+6. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"

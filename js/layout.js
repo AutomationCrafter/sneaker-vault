@@ -1,8 +1,8 @@
 // Shared page chrome (navbar, weather, What to wear? picker) — replaces templates/base.html.
-import { supabase, TABLE } from './supabase.js?v=20261217b';
-import { requireAuth, signOut } from './auth.js?v=20261217b';
-import { renderWeather } from './weather.js?v=20261217b';
-import { initPicker } from './picker.js?v=20261217b';
+import { supabase, TABLE } from './supabase.js?v=20261217c';
+import { requireAuth, signOut } from './auth.js?v=20261217c';
+import { renderWeather } from './weather.js?v=20261217c';
+import { initPicker } from './picker.js?v=20261217c';
 
 const NAV_HTML = `
 <nav class="navbar navbar-expand-lg">
@@ -43,6 +43,8 @@ const NAV_HTML = `
                 <div class="toggle-switch">
                     <button class="toggle-btn active" data-occasion="Casual">Casual</button>
                     <button class="toggle-btn" data-occasion="Office">Office</button>
+                    <button class="toggle-btn" data-occasion="Workout">Workout</button>
+                    <button class="toggle-btn" data-occasion="Special Occasions">Special</button>
                 </div>
             </div>
             <button class="btn-spin" id="spinBtn">Spin</button>

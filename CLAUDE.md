@@ -62,10 +62,12 @@ Pages are plain HTML with an inline `<script type="module">`; each calls `initLa
 | `nickname` | text | |
 | `colorway` | text | |
 | `image_url` | text | URL only, no image storage |
+| `image_profile_url` / `image_top_url` | text | optional side and top views (URL only); detail page shows Main/Profile/Top thumbnails only when at least one is set (migration `sv_sneakers_profile_top_images`, 2026-12-17) |
 | `season` | text | `'Summer'` or `'Winter'` |
 | `storage_place` | text | `'Shelves'`, `'Boxes'` or `'In rotation'` (pairs at the front door); check constraint `sv_sneakers_storage_place_check` (migration `sv_sneakers_storage_in_rotation`, 2026-12-16). UI list: `STORAGE_PLACES` in `js/cards.js` |
 | `occasion` | text | exactly one of `'Special Occasions'`, `'Office'`, `'Casual'`, `'Workout'`, `'Vacation'`, `'Beater'` |
 | `size` | text | `'44.5'` or `'45'` |
+| `style_code` | text | optional brand product code, e.g. `HF3450-800` (migration `sv_sneakers_style_code`, 2026-12-17) |
 | `image_zoom` | numeric | default `1.0` |
 | `image_x` / `image_y` | numeric | % offset, default `0` |
 | `created_at` / `updated_at` | timestamptz | `updated_at` set by trigger `sv_set_updated_at` |
@@ -124,8 +126,7 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 ## Active TODOs
 
 1. Better sneaker outline SVG
-2. Add more pictures on the detail page: profile and top view images
-3. More filter tags on the homepage: season (occasion done)
-4. Sneaker search: a small search icon that expands into a search field
-5. Brand logo on homepage cards instead of brand text
-6. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"
+2. More filter tags on the homepage: season (occasion done)
+3. Sneaker search: a small search icon that expands into a search field
+4. Brand logo on homepage cards instead of brand text
+5. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"

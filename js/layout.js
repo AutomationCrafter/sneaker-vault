@@ -1,8 +1,8 @@
 // Shared page chrome (navbar, weather, What to wear? picker) — replaces templates/base.html.
-import { supabase, TABLE } from './supabase.js?v=20261216b';
-import { requireAuth, signOut } from './auth.js?v=20261216b';
-import { renderWeather } from './weather.js?v=20261216b';
-import { initPicker } from './picker.js?v=20261216b';
+import { supabase, TABLE } from './supabase.js?v=20261217a';
+import { requireAuth, signOut } from './auth.js?v=20261217a';
+import { renderWeather } from './weather.js?v=20261217a';
+import { initPicker } from './picker.js?v=20261217a';
 
 const NAV_HTML = `
 <nav class="navbar navbar-expand-lg">
@@ -47,8 +47,10 @@ const NAV_HTML = `
             </div>
             <button class="btn-spin" id="spinBtn">Spin</button>
         </div>
-        <div class="carousel-wrap">
+        <div class="carousel-wrap" id="carouselWrap">
+            <button class="carousel-arrow prev" id="carouselPrev" aria-label="Previous pair">‹</button>
             <div class="sneaker-carousel" id="sneakerCarousel"></div>
+            <button class="carousel-arrow next" id="carouselNext" aria-label="Next pair">›</button>
         </div>
         <div class="picker-empty" id="pickerEmpty" style="display:none;">
             No sneakers match your filters. Try changing season or occasion.

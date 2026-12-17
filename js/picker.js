@@ -1,5 +1,5 @@
 // "What to wear?" picker: same eligibility rules as the Flask version.
-import { esc, shuffle } from './cards.js?v=20261216b';
+import { esc, shuffle } from './cards.js?v=20261217a';
 
 export function getEligible(sneakers, season, occasion) {
     return sneakers.filter(s => {
@@ -14,12 +14,12 @@ export function getEligible(sneakers, season, occasion) {
     });
 }
 
-function buildCard(s, cls) {
+function buildCard(s) {
     return `
-        <div class="carousel-card ${cls}">
+        <div class="carousel-card">
             <div class="carousel-img-wrap">
                 ${s.image_url
-                    ? `<img src="${esc(s.image_url)}" alt="${esc(s.model_name)}">`
+                    ? `<img src="${esc(s.image_url)}" alt="${esc(s.model_name)}" draggable="false">`
                     : '<div class="carousel-placeholder">👟</div>'}
             </div>
             <div class="carousel-info">
@@ -30,12 +30,175 @@ function buildCard(s, cls) {
         </div>`;
 }
 
+const MIN_TRACK = 48;   // cards in the track, so a spin always has room to run
+const SPIN_CARDS = 22;  // a spin passes at least this many cards
+const SPIN_MS = 1700;   // quick wheel spin
+const SNAP_MS = 280;
+
+// Starts fast and slows down hard at the end, like a wheel coming to rest.
+const easeOutQuart = t => 1 - Math.pow(1 - t, 4);
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
+// A real carousel: one horizontal track of cards, positioned by a fractional index
+// (pos). Cards scale and fade by their distance to the centre. Swipe/drag, arrows,
+// arrow keys and clicking a side card move it; a spin runs it fast and lands on the pick.
+function createCarousel(wrap, track) {
+    let list = [];      // the eligible pairs, in shuffled order
+    let cards = [];     // card elements in the track (list repeated)
+    let pos = 0;        // fractional index of the card in the centre
+    let anim = null;    // running requestAnimationFrame id
+    let step = 0;       // card width + gap, in px
+
+    function measure() {
+        if (cards.length < 2) { step = cards[0]?.offsetWidth || 0; return; }
+        step = cards[1].offsetLeft - cards[0].offsetLeft;
+    }
+
+    function render() {
+        if (!cards.length) return;
+        const cardW = cards[0].offsetWidth;
+        const x = wrap.clientWidth / 2 - cardW / 2 - pos * step;
+        track.style.transform = `translate3d(${x}px, 0, 0)`;
+        const lo = Math.max(0, Math.floor(pos) - 4), hi = Math.min(cards.length - 1, Math.ceil(pos) + 4);
+        cards.forEach((c, i) => {
+            if (i < lo || i > hi) { c.style.opacity = '0'; return; }
+            const d = Math.abs(i - pos);
+            c.style.transform = `scale(${Math.max(0.6, 1.08 - d * 0.18)})`;
+            c.style.opacity = String(Math.max(0, 1 - d * 0.3));
+            c.style.zIndex = String(10 - Math.round(d));
+        });
+    }
+
+    function setCenter() {
+        const ci = Math.round(pos);
+        cards.forEach((c, i) => c.classList.toggle('center', i === ci));
+    }
+
+    // Keep pos in the middle of the track so browsing never runs off the end.
+    // The track repeats the same list, so jumping by whole lists looks identical.
+    function recentre() {
+        const L = list.length;
+        if (!L) return;
+        const reps = cards.length / L;
+        const mid = Math.floor(reps / 2) * L;
+        const ci = Math.round(pos);
+        const target = mid + (((ci % L) + L) % L);
+        pos += target - ci;
+        render();
+        setCenter();
+    }
+
+    function animateTo(to, ms, ease, done) {
+        cancelAnimationFrame(anim);
+        const from = pos;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) ms = Math.min(ms, 150);
+        const t0 = performance.now();
+        wrap.classList.add('moving');
+        const tick = now => {
+            const t = Math.min(1, (now - t0) / ms);
+            pos = from + (to - from) * ease(t);
+            render();
+            if (t < 1) { anim = requestAnimationFrame(tick); return; }
+            anim = null;
+            wrap.classList.remove('moving');
+            setCenter();
+            done?.();
+        };
+        anim = requestAnimationFrame(tick);
+    }
+
+    function go(delta) {
+        if (!cards.length || spinning) return;
+        animateTo(Math.round(pos) + delta, SNAP_MS, easeOutCubic, recentre);
+    }
+
+    let spinning = false;
+    function spin(eligible) {
+        cancelAnimationFrame(anim);
+        list = shuffle(eligible);
+        const L = list.length;
+        const reps = Math.max(3, Math.ceil(MIN_TRACK / L));
+        track.innerHTML = Array.from({ length: reps }, () => list.map(buildCard).join('')).join('');
+        cards = [...track.children];
+        measure();
+        // Start near the beginning, land on list[0] (the pick) at least SPIN_CARDS later.
+        const start = Math.min(2, cards.length - 1);
+        let target = Math.ceil((start + SPIN_CARDS) / L) * L;
+        if (target >= cards.length) target -= L;
+        pos = start;
+        cards.forEach(c => c.classList.remove('center'));
+        render();
+        spinning = true;
+        wrap.classList.add('spinning');
+        animateTo(target, SPIN_MS, easeOutQuart, () => {
+            spinning = false;
+            wrap.classList.remove('spinning');
+            recentre();
+            cards[Math.round(pos)]?.classList.add('landed');
+            setTimeout(() => cards.forEach(c => c.classList.remove('landed')), 600);
+        });
+    }
+
+    function clear() {
+        cancelAnimationFrame(anim);
+        spinning = false;
+        list = []; cards = [];
+        track.innerHTML = '';
+        track.style.transform = '';
+    }
+
+    // Swipe / drag with one pointer; a tap on a side card moves to it.
+    let drag = null;
+    wrap.addEventListener('pointerdown', e => {
+        if (!cards.length || spinning || e.button > 0) return;
+        cancelAnimationFrame(anim);
+        drag = { x: e.clientX, pos, moved: false, id: e.pointerId, t: performance.now(), lastX: e.clientX, v: 0 };
+    });
+    wrap.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) > 6) {
+            drag.moved = true;
+            wrap.setPointerCapture(e.pointerId);
+            wrap.classList.add('dragging');
+        }
+        if (!drag.moved) return;
+        const now = performance.now();
+        drag.v = (e.clientX - drag.lastX) / Math.max(1, now - drag.t); // px per ms
+        drag.t = now; drag.lastX = e.clientX;
+        pos = drag.pos - dx / step;
+        render();
+    });
+    const endDrag = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag; drag = null;
+        wrap.classList.remove('dragging');
+        if (!d.moved) {
+            const card = e.target.closest?.('.carousel-card');
+            const i = cards.indexOf(card);
+            if (i >= 0 && i !== Math.round(pos)) animateTo(i, SNAP_MS, easeOutCubic, recentre);
+            return;
+        }
+        // A flick carries on a few cards, depending on its speed.
+        const fling = Math.max(-6, Math.min(6, -d.v * 180 / step));
+        const to = Math.max(0, Math.min(cards.length - 1, Math.round(pos + fling)));
+        animateTo(to, SNAP_MS + Math.abs(to - pos) * 40, easeOutCubic, recentre);
+    };
+    wrap.addEventListener('pointerup', endDrag);
+    wrap.addEventListener('pointercancel', endDrag);
+
+    window.addEventListener('resize', () => { if (cards.length) { measure(); render(); } });
+
+    return { spin, clear, go, refresh() { if (cards.length) { measure(); render(); } } };
+}
+
 // loadSneakers: async () => array. Called lazily the first time the picker opens.
 export function initPicker(loadSneakers) {
     const panel = document.getElementById('pickerPanel');
     const overlay = document.getElementById('pickerOverlay');
-    const carousel = document.getElementById('sneakerCarousel');
+    const wrap = document.getElementById('carouselWrap');
     const emptyMsg = document.getElementById('pickerEmpty');
+    const carousel = createCarousel(wrap, document.getElementById('sneakerCarousel'));
 
     let season = 'Summer';
     let occasion = 'Casual';
@@ -50,6 +213,7 @@ export function initPicker(loadSneakers) {
         panel.classList.add('open');
         overlay.classList.add('open');
         ensureLoaded();
+        carousel.refresh();
     });
     const close = () => {
         panel.classList.remove('open');
@@ -57,6 +221,15 @@ export function initPicker(loadSneakers) {
     };
     document.getElementById('closePicker').addEventListener('click', close);
     overlay.addEventListener('click', close);
+
+    document.getElementById('carouselPrev').addEventListener('click', () => carousel.go(-1));
+    document.getElementById('carouselNext').addEventListener('click', () => carousel.go(1));
+    document.addEventListener('keydown', e => {
+        if (!panel.classList.contains('open')) return;
+        if (e.key === 'ArrowLeft') carousel.go(-1);
+        else if (e.key === 'ArrowRight') carousel.go(1);
+        else if (e.key === 'Escape') close();
+    });
 
     document.querySelectorAll('[data-season]').forEach(btn => btn.addEventListener('click', () => {
         document.querySelectorAll('[data-season]').forEach(b => b.classList.remove('active'));
@@ -70,21 +243,15 @@ export function initPicker(loadSneakers) {
     }));
 
     document.getElementById('spinBtn').addEventListener('click', async () => {
-        const eligible = shuffle(getEligible(await ensureLoaded(), season, occasion));
-        carousel.innerHTML = '';
-        emptyMsg.style.display = 'none';
+        const eligible = getEligible(await ensureLoaded(), season, occasion);
         if (eligible.length === 0) {
+            carousel.clear();
+            wrap.classList.remove('has-cards');
             emptyMsg.style.display = 'block';
             return;
         }
-        // Up to 5 cards: the middle one is the pick
-        const picks = eligible.slice(0, 5);
-        const classes = ['far-left', 'left', 'center', 'right', 'far-right'];
-        const offset = Math.max(0, Math.floor((5 - picks.length) / 2));
-        carousel.innerHTML = picks.map((s, i) => buildCard(s, classes[i + offset])).join('');
-
-        carousel.classList.remove('spin');
-        void carousel.offsetWidth;
-        carousel.classList.add('spin');
+        emptyMsg.style.display = 'none';
+        wrap.classList.add('has-cards');
+        carousel.spin(eligible);
     });
 }

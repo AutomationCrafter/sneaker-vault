@@ -169,6 +169,11 @@ body {
 }
 .filter-tab:hover { border-color: var(--accent); color: var(--accent); }
 .filter-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* Second row: season + occasion chips, a little smaller than the main row */
+.filter-tabs-sub { flex-wrap: wrap; align-items: center; }
+.filter-tabs-sub .filter-tab { padding: 0.25rem 0.85rem; font-size: 0.8rem; }
+.no-match { text-align: center; color: var(--muted); padding: 3rem 0; }
+.filter-divider { width: 1px; align-self: stretch; margin: 0.2rem 0.25rem; background: var(--border); flex-shrink: 0; }
 
 
 .page-header {
@@ -868,6 +873,7 @@ body.auth-pending main { visibility: hidden; }
         padding: 0 0.75rem 2px;
     }
     .filter-tabs::-webkit-scrollbar { display: none; }
+    .filter-tabs-sub { flex-wrap: nowrap; }
     .filter-tab { flex-shrink: 0; white-space: nowrap; }
     .filter-tab .brand-logo { height: 20px; }
 

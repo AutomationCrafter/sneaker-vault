@@ -152,7 +152,7 @@ body {
 /* ── Subtle Nav Links ── */
 
 /* ── Filter Tabs ── */
-.filter-tabs { display: flex; gap: 0.5rem; }
+.filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; row-gap: 0.5rem; }
 .brand-tabs { margin-left: auto; display: flex; gap: 0.5rem; }
 
 .filter-tab {
@@ -169,6 +169,15 @@ body {
 }
 .filter-tab:hover { border-color: var(--accent); color: var(--accent); }
 .filter-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* Occasion chips sit between storage and brands, split off by a thin line */
+.tag-tabs { display: flex; gap: 0.5rem; }
+/* Ten-plus chips in one row: a bit tighter on desktop so they fit at 1280px */
+@media (min-width: 768px) {
+    .filter-tabs, .tag-tabs, .brand-tabs { gap: 0.4rem; }
+    .filter-tabs .filter-tab { padding: 0.35rem 0.8rem; }
+}
+.filter-divider { width: 1px; align-self: stretch; margin: 0.3rem 0.25rem; background: var(--border); flex-shrink: 0; }
+.no-match { text-align: center; color: var(--muted); padding: 3rem 0; }
 
 
 .page-header {
@@ -861,6 +870,7 @@ body.auth-pending main { visibility: hidden; }
 
     /* Filter row scrolls sideways instead of widening the page */
     .filter-tabs {
+        flex-wrap: nowrap;
         overflow-x: auto;
         scrollbar-width: none;
         margin-left: -0.75rem;

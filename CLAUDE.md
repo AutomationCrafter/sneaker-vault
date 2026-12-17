@@ -72,6 +72,16 @@ Pages are plain HTML with an inline `<script type="module">`; each calls `initLa
 
 RLS: four owner-only policies (select/insert/update/delete) on `user_id = auth.uid()`, `authenticated` role only.
 
+### Read-only viewer (Claude's login)
+
+A second Supabase Auth account lets Claude open the live site with the real collection when checking changes (migrations `sv_readonly_viewer` and `sv_readonly_viewer_storage`, 2026-12-17). Credentials live only in the Claude cloud environment as `SV_READONLY_EMAIL` / `SV_READONLY_PASSWORD`, never in the repo.
+
+- `public.sv_is_readonly_viewer()` is true only for that account's uid.
+- Extra select policy on `sv_sneakers` lets it read Michel's rows.
+- Statement trigger `sv_block_readonly_viewer` on **every** `public` table raises `read-only account` on insert/update/delete/truncate (also stops security-definer functions like `create_household`).
+- Restrictive select policy `sv readonly viewer no read` on every non-`sv_` table, and a restrictive policy on `storage.objects`.
+- **New tables don't get this automatically**: when creating a table in `public`, add the `sv_block_readonly_viewer` trigger (and, for non-`sv_` tables, the restrictive select policy).
+
 ## Key behaviours
 
 **Image positioning** — stored as percentages for screen-size independence:

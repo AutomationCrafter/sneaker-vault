@@ -97,6 +97,8 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 
 **Filter row** — one row on `index.html`: storage (All / Shelves / Boxes / 🚪 In rotation) left, then a thin divider and occasion chips (`#tagTabs`, only occasions present in the collection, in `OCCASIONS` order; "Special Occasions" is labelled "Special"), then brand tabs right-aligned. Occasion is an exact match (Casual = only Casual, unlike the picker). Clicking an active occasion or brand chip deselects it. Storage, occasion and brand combine (AND); when nothing matches, "No pairs match these filters" with a Clear filters button. Desktop: chips a bit tighter (≥768px) so all fit on one row at 1280px; narrower desktops wrap the brands to a second line. Phone: one row that scrolls sideways. No season filter yet (Michel's choice, 2026-12-17).
 
+**Search** — magnifier button right of the "My Collection" title on `index.html`; click (or `/` on desktop) expands it into a field. Filters as you type; every word must appear in brand, model, nickname, colorway or style code (case and accents ignored, and a squashed copy so `hf3450800` finds `HF3450-800`). Combines (AND) with storage/occasion/brand; the count badge shows "7 of 16" while anything filters. ✕ or Esc clears, Esc on an empty field or tapping away from it folds it back to the icon; Clear filters also clears the search. Phone: an open field takes its own full-width line under the title (16px, no iOS zoom); below 340px the page title shrinks so title, count and icon share one line.
+
 **Brand tabs** — only Jordan and Nike (each when present in the collection) get a logo tab, plus Other (`LOGO_BRANDS` / `brandGroup()` in `index.html`). Other matches every pair whose brand is not Jordan or Nike (Adidas, Puma, Reebok, Other, …); stored brand values stay as they are (Michel's choice, 2026-12-17). The form still offers `BRANDS = ['Jordan', 'Nike', 'Adidas', 'Puma', 'Reebok', 'Other']` from `js/cards.js`. Nike logo from the Simple Icons CDN, Jordan from `static/logos/jumpman.svg` (red via CSS filter); logos turn white when active.
 
 **Brand logos** — `.brand-logo { height: 16px; }`, `.filter-tab .brand-logo { height: 28px; }`, `.brand-logo-jordan` red filter, `.filter-tab.active .brand-logo` white.
@@ -130,6 +132,6 @@ The editor uses pointer events: one pointer (mouse or finger) drags, converted t
 
 1. ~~Better sneaker outline SVG~~ (done: high-top outline)
 2. More filter tags on the homepage: season (occasion done)
-3. Sneaker search: a small search icon that expands into a search field
+3. ~~Sneaker search: a small search icon that expands into a search field~~ (done)
 4. Brand logo on homepage cards instead of brand text
 5. Wishlist with prices (`sv_wishlist`) — see MIGRATION.md "Na de migratie"

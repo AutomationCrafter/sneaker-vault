@@ -194,6 +194,67 @@ body {
     margin: 0;
 }
 
+/* ── Search (collection page): magnifier that expands into a field ── */
+.search-box {
+    margin-left: auto;
+    align-self: center;
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 38px;
+    width: 38px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    transition: width 0.25s ease, border-color 0.2s;
+    overflow: hidden;
+}
+.search-box:hover, .search-box.open { border-color: var(--accent); }
+.search-box.open { width: 300px; }
+.search-toggle {
+    flex: 0 0 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--muted);
+    cursor: pointer;
+}
+.search-box:hover .search-toggle, .search-box.open .search-toggle { color: var(--accent); }
+.search-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.9rem;
+    color: var(--text);
+    padding: 0 0.25rem 0 0;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.search-box.open .search-input { opacity: 1; }
+.search-input::-webkit-search-cancel-button { display: none; }   /* own ✕ instead */
+.search-clear {
+    display: none;
+    flex: 0 0 32px;
+    height: 32px;
+    margin-right: 2px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.search-clear:hover { color: var(--accent); }
+.search-box.open.has-value .search-clear { display: block; }
+.search-box:focus-within { box-shadow: 0 0 0 3px rgba(255, 98, 0, 0.15); }
+
 .page-subtitle { color: var(--muted); font-size: 0.95rem; }
 
 .count-badge {
@@ -1054,6 +1115,13 @@ body.auth-pending main { visibility: hidden; }
 
     .display-title { font-size: 2.4rem; }
     .count-badge { white-space: nowrap; }
+    /* Search: an open field takes its own full-width line under the title */
+    .page-header { flex-wrap: wrap; gap: 0.6rem 0.5rem; }
+    .count-badge { padding: 0.2rem 0.6rem; }
+    .search-box { height: 40px; width: 40px; }
+    .search-toggle { flex-basis: 38px; height: 38px; }
+    .search-box.open { width: 100%; flex: 1 0 100%; }
+    .search-input { font-size: 16px; }   /* no iOS zoom on focus */
 
     /* Filter row scrolls sideways instead of widening the page */
     .filter-tabs {
@@ -1133,4 +1201,6 @@ body.auth-pending main { visibility: hidden; }
 @media (max-width: 339.98px) {
     /* Smallest phones: weather shows just icon + temperature */
     .weather-rain, .weather-temp + .weather-divider { display: none; }
+    /* Title, count and search icon still share one line */
+    .display-title { font-size: 1.9rem; letter-spacing: 2px; }
 }

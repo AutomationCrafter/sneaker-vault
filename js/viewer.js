@@ -2,7 +2,7 @@
 // Pinch (touch) or scroll wheel (mouse) to zoom, drag to pan when zoomed,
 // swipe or use the arrows / arrow keys to switch between views, double-tap to zoom.
 // Nothing is stored: zoom resets every time the viewer opens or the view changes.
-import { esc } from './cards.js?v=202612171602';
+import { esc } from './cards.js?v=202612182201';
 
 const MAX_SCALE = 5;
 const DOUBLE_TAP_SCALE = 2.5;

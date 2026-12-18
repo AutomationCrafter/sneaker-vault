@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="static/style.css?v=202612171602">
+    <link rel="stylesheet" href="static/style.css?v=202612182201">
     <title>Sneaker Vault — My Collection</title>
 </head>
 <body class="auth-pending">
@@ -17,6 +17,14 @@
     <div class="page-header mb-3">
         <h1 class="display-title">My Collection</h1>
         <span class="count-badge" id="countBadge"></span>
+        <div class="search-box" id="searchBox">
+            <button type="button" class="search-toggle" id="searchToggle" aria-label="Search pairs" aria-expanded="false" aria-controls="searchInput">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </button>
+            <input type="search" class="search-input" id="searchInput" placeholder="Name, colorway, style code…"
+                   autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" tabindex="-1" aria-label="Search pairs">
+            <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" tabindex="-1">✕</button>
+        </div>
     </div>
 
     <div class="filter-tabs mb-4" id="filterTabs">
@@ -51,8 +59,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script type="module">
-import { initLayout, fetchAllSneakers, showError } from './js/layout.js?v=202612171602';
-import { buildCard, brandDisplay, esc, shuffle, OCCASIONS } from './js/cards.js?v=202612171602';
+import { initLayout, fetchAllSneakers, showError } from './js/layout.js?v=202612182201';
+import { buildCard, brandDisplay, esc, shuffle, OCCASIONS } from './js/cards.js?v=202612182201';
 
 // Brands with their own filter tab; the rest is grouped under Other.
 const LOGO_BRANDS = ['Jordan', 'Nike'];
@@ -61,6 +69,16 @@ function brandGroup(brand) {
 }
 
 const PAGE_SIZE = 12;
+
+// Search: lower case, accents stripped ("Café" finds "cafe").
+function norm(text) {
+    return String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+// Searchable text per pair, plus a squashed copy so "hf3450800" also finds "HF3450-800".
+function searchText(s) {
+    const text = norm([s.brand, s.model_name, s.nickname, s.colorway, s.style_code].filter(Boolean).join(' '));
+    return text + ' ' + text.replace(/[^a-z0-9]/g, '');
+}
 
 await initLayout();
 
@@ -75,11 +93,14 @@ try {
     showError('Could not load your sneakers: ' + e.message);
     all = [];
 }
+all.forEach(s => { s._search = searchText(s); });
 
-document.getElementById('countBadge').textContent = all.length + ' pairs';
+const countBadge = document.getElementById('countBadge');
+countBadge.textContent = all.length + ' pairs';
 
 if (all.length === 0) {
     document.getElementById('filterTabs').style.display = 'none';
+    document.getElementById('searchBox').style.display = 'none';
     document.getElementById('emptyState').style.display = '';
 } else {
     // Brand tabs: Jordan and Nike (when present) get their own logo tab; every
@@ -100,6 +121,7 @@ if (all.length === 0) {
 let currentFilter = 'all';
 let currentBrand = 'all';
 const tagFilter = { occasion: 'all' };
+let searchTerms = [];
 let visible = [];
 let shown = 0;
 
@@ -107,7 +129,10 @@ function applyFilters() {
     visible = all.filter(s =>
         (currentFilter === 'all' || s.storage_place === currentFilter) &&
         (currentBrand === 'all' || brandGroup(s.brand) === currentBrand) &&
-        (tagFilter.occasion === 'all' || s.occasion === tagFilter.occasion));
+        (tagFilter.occasion === 'all' || s.occasion === tagFilter.occasion) &&
+        searchTerms.every(t => s._search.includes(t)));
+    const filtered = visible.length !== all.length;
+    countBadge.textContent = filtered ? `${visible.length} of ${all.length}` : `${all.length} pairs`;
     shown = 0;
     grid.innerHTML = '';
     document.getElementById('noMatch').style.display = all.length && !visible.length ? '' : 'none';
@@ -164,7 +189,72 @@ document.getElementById('clearFilters').addEventListener('click', () => {
     document.querySelectorAll('.filter-tab').forEach(t =>
         t.classList.toggle('active', t.dataset.filter === 'all'));
     currentFilter = currentBrand = tagFilter.occasion = 'all';
+    setSearch('');
+    closeSearch();
     applyFilters();
+});
+
+// Search: the magnifier expands into a field; every typed word must match
+// (brand, model, nickname, colorway or style code). Combines with the filters.
+const searchBox = document.getElementById('searchBox');
+const searchInput = document.getElementById('searchInput');
+const searchToggle = document.getElementById('searchToggle');
+const searchClear = document.getElementById('searchClear');
+
+function setSearch(value) {
+    searchInput.value = value;
+    searchTerms = norm(value).split(/\s+/).filter(Boolean);
+    searchBox.classList.toggle('has-value', value !== '');
+}
+function openSearch() {
+    searchBox.classList.add('open');
+    searchToggle.setAttribute('aria-expanded', 'true');
+    searchInput.tabIndex = searchClear.tabIndex = 0;
+    searchInput.focus();
+}
+function closeSearch() {
+    searchBox.classList.remove('open');
+    searchToggle.setAttribute('aria-expanded', 'false');
+    searchInput.tabIndex = searchClear.tabIndex = -1;
+}
+
+// Keep focus in the field when tapping the icon or ✕ (Safari would blur it first).
+[searchToggle, searchClear].forEach(b => b.addEventListener('mousedown', e => {
+    if (searchBox.classList.contains('open')) e.preventDefault();
+}));
+searchToggle.addEventListener('click', () => {
+    if (!searchBox.classList.contains('open')) return openSearch();
+    if (searchInput.value) return searchInput.focus();
+    closeSearch();
+});
+searchInput.addEventListener('input', () => {
+    setSearch(searchInput.value);
+    applyFilters();
+});
+searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        if (searchInput.value) { setSearch(''); applyFilters(); }
+        else { closeSearch(); searchToggle.focus(); }
+    } else if (e.key === 'Enter') {
+        searchInput.blur();   // closes the phone keyboard so the results show
+    }
+});
+searchClear.addEventListener('click', () => {
+    setSearch('');
+    applyFilters();
+    searchInput.focus();
+});
+// An empty field folds back into the icon when you tap elsewhere.
+searchBox.addEventListener('focusout', () => setTimeout(() => {
+    if (!searchInput.value && !searchBox.contains(document.activeElement)) closeSearch();
+}, 0));
+// "/" opens search on desktop, unless you're already typing somewhere.
+document.addEventListener('keydown', e => {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && all.length) {
+        e.preventDefault();
+        openSearch();
+    }
 });
 
 new IntersectionObserver(entries => {
